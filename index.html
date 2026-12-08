@@ -474,6 +474,26 @@
     line-height: 1;
   }
 
+  .stats-card {
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+  .stats-card .card-head {
+    margin-bottom: 5px;
+  }
+  .stats-card .stat-box {
+    padding: 5px 4px;
+  }
+  .stats-card .stat-val {
+    font-size: 21px;
+    margin: 1px 0;
+  }
+  .stats-card .mini-btn {
+    width: 26px;
+    height: 21px;
+    font-size: 13px;
+  }
+
   /* Putting green card */
   .green-box {
     border-radius: 12px;
@@ -800,6 +820,15 @@
       <div class="hole-strip" id="holeStrip"></div>
     </div>
 
+    <!-- Top Compact Stats: Score, Putts, Penalty -->
+    <div class="card stats-card">
+      <div class="card-head">
+        <div class="card-title">홀 스코어 · 퍼팅 · 패널티</div>
+        <span class="hint">자동 계산 / +- 수정 가능</span>
+      </div>
+      <div class="stats-3" id="stats3"></div>
+    </div>
+
     <div class="hole-grid">
       <!-- Left: Course Map -->
       <div class="card">
@@ -815,7 +844,7 @@
           <span class="leg-item"><span class="dot" style="background:var(--penalty)"></span>패널티</span>
         </div>
         <div class="map-box">
-          <svg id="courseSvg" viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+          <svg id="courseSvg" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
         <div class="map-toolbar">
           <div class="btn-row">
@@ -826,15 +855,8 @@
         </div>
       </div>
 
-      <!-- Right: Stats + Putting Green + Shot Log -->
+      <!-- Right: Putting Green + Shot Log -->
       <div class="right-stack">
-        <div class="card">
-          <div class="card-head">
-            <div class="card-title">홀 스코어 · 퍼팅 · 패널티</div>
-            <span class="hint">자동 계산 / +- 수정 가능</span>
-          </div>
-          <div class="stats-3" id="stats3"></div>
-        </div>
 
         <div class="card">
           <div class="card-head">
@@ -912,7 +934,7 @@
         <span class="leg-item"><span class="dot" style="background:var(--par5)"></span>Par 5</span>
       </div>
       <div class="map-box" style="max-width:440px;margin:0 auto;">
-        <svg id="mergedCourseSvg" viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="mergedCourseSvg" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
       <div class="map-toolbar" style="justify-content:center;">
         <span class="hint" id="mergedShotHint">점을 누르면 홀·샷 번호·거리를 확인할 수 있어요</span>
@@ -1028,18 +1050,18 @@
     penalty: { label: '패널티',   color: '#d9483b' }
   };
 
-  // Course geometry constants (viewBox 0 0 360 540)
-  // Pin at (180, 78), Tee at (180, 498) -> 420px = 350m (1.2 px per m)
-  const PIN = { x: 180, y: 78 };
-  const TEE = { x: 180, y: 498 };
-  const PX_PER_UNIT = 1.2; // 300 units = 360px (78 + 360 = 438), 350 units = 420px
+  // Course geometry constants (viewBox 0 0 360 460)
+  // Pin at (180, 66), Tee at (180, 422) -> compact fairway & shorter 300-to-Tee gap
+  const PIN = { x: 180, y: 66 };
+  const TEE = { x: 180, y: 422 };
+  const PX_PER_UNIT = 1.05; // 300 units = 315px (66 + 315 = 381)
 
   // Bunkers: left & right fairway bunkers + green-side bunkers
   const BUNKERS = [
-    { cx: 102, cy: 270, rx: 19, ry: 34, rot: -10 }, // Left fairway bunker
-    { cx: 258, cy: 235, rx: 19, ry: 32, rot: 12 },  // Right fairway bunker
-    { cx: 122, cy: 108, rx: 18, ry: 14, rot: -18 }, // Left green-side bunker
-    { cx: 238, cy: 96,  rx: 18, ry: 15, rot: 16 }   // Right green-side bunker
+    { cx: 102, cy: 235, rx: 19, ry: 29, rot: -10 }, // Left fairway bunker
+    { cx: 258, cy: 205, rx: 19, ry: 28, rot: 12 },  // Right fairway bunker
+    { cx: 122, cy: 94,  rx: 18, ry: 13, rot: -18 }, // Left green-side bunker
+    { cx: 238, cy: 84,  rx: 18, ry: 14, rot: 16 }   // Right green-side bunker
   ];
 
   // State
@@ -1085,10 +1107,10 @@
 
   function detectZone(x, y) {
     // 1. Penalty outer boundary (outside rough frame)
-    // Rough outer rounded rect: x in [32..328], y in [22..518]
-    if (x < 34 || x > 326 || y < 22 || y > 518) return 'penalty';
+    // Rough outer rounded rect: x in [34..326], y in [18..444]
+    if (x < 34 || x > 326 || y < 18 || y > 444) return 'penalty';
 
-    // 2. Green ellipse around PIN (cx=180, cy=78, rx=46, ry=34)
+    // 2. Green ellipse around PIN (cx=180, cy=66, rx=46, ry=34)
     const gx = (x - PIN.x) / 46;
     const gy = (y - PIN.y) / 34;
     if (gx * gx + gy * gy <= 1) return 'green';
@@ -1104,10 +1126,10 @@
     }
 
     // 4. Fairway corridor (tapers slightly near tee and green)
-    if (y >= 112 && y <= 488) {
+    if (y >= 96 && y <= 414) {
       // slight dogleg/organic wave center
-      const center = 180 + Math.sin((y - 112) / 120) * 6;
-      const halfW = y > 430 ? 34 : (y < 155 ? 42 : 52);
+      const center = 180 + Math.sin((y - 96) / 100) * 6;
+      const halfW = y > 365 ? 34 : (y < 135 ? 42 : 52);
       if (Math.abs(x - center) <= halfW) return 'fairway';
     }
 
@@ -1153,20 +1175,20 @@
         </pattern>
       </defs>
       <!-- Penalty zone outer -->
-      <rect x="0" y="0" width="360" height="540" fill="#2c1d1c"/>
-      <rect x="0" y="0" width="360" height="540" fill="url(#penHatch${mini?'m':''})"/>
-      <rect x="14" y="10" width="332" height="520" rx="22" fill="none" stroke="#d9483b" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="0" y="0" width="360" height="460" fill="#2c1d1c"/>
+      <rect x="0" y="0" width="360" height="460" fill="url(#penHatch${mini?'m':''})"/>
+      <rect x="14" y="8" width="332" height="444" rx="22" fill="none" stroke="#d9483b" stroke-width="2" stroke-dasharray="6 4"/>
 
       <!-- Rough -->
-      <rect x="34" y="22" width="292" height="496" rx="28" fill="#2f5739" stroke="#477a52" stroke-width="1.5"/>
+      <rect x="34" y="18" width="292" height="426" rx="28" fill="#2f5739" stroke="#477a52" stroke-width="1.5"/>
 
       <!-- Fairway -->
-      <path d="M 146 488
-               C 138 430, 128 360, 128 280
-               C 128 200, 138 140, 146 114
-               L 218 114
-               C 226 145, 232 210, 232 280
-               C 232 355, 224 430, 214 488 Z"
+      <path d="M 146 414
+               C 138 365, 128 305, 128 240
+               C 128 175, 138 122, 146 98
+               L 218 98
+               C 226 125, 232 180, 232 240
+               C 232 305, 224 365, 214 414 Z"
             fill="#56995d" stroke="#70b377" stroke-width="1.5"/>
 
       <!-- Green -->
@@ -1179,9 +1201,9 @@
     });
 
     // Tee box
-    html += `<rect x="156" y="490" width="48" height="16" rx="5" fill="#46824d" stroke="#a3e4a5" stroke-width="1.2"/>`;
+    html += `<rect x="156" y="414" width="48" height="16" rx="5" fill="#46824d" stroke="#a3e4a5" stroke-width="1.2"/>`;
     if (!mini) {
-      html += `<text x="180" y="502" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">TEE</text>`;
+      html += `<text x="180" y="426" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">TEE</text>`;
     }
 
     // Distance rings from PIN: 50..300
@@ -1190,7 +1212,7 @@
       html += `<circle cx="${PIN.x}" cy="${PIN.y}" r="${rad}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="${mini?0.8:1.1}" stroke-dasharray="${mini?'3 3':'4 4'}"/>`;
       if (!mini) {
         const ly = PIN.y + rad;
-        if (ly < 515) {
+        if (ly < 438) {
           html += `
             <rect x="284" y="${ly - 9}" width="38" height="15" rx="4" fill="rgba(16,28,18,0.72)"/>
             <text x="303" y="${ly + 2}" text-anchor="middle" font-size="10" font-weight="800" fill="#eef7ef">${r}${unit}</text>
@@ -1202,11 +1224,11 @@
     // Zone labels on full map
     if (!mini) {
       html += `
-        <text x="18" y="38" font-size="9" font-weight="800" fill="#f59e96">PENALTY</text>
-        <text x="46" y="42" font-size="9" font-weight="800" fill="#a7cfa9">ROUGH</text>
-        <text x="180" y="340" text-anchor="middle" font-size="10" font-weight="800" fill="rgba(255,255,255,0.45)">FAIRWAY</text>
-        <text x="102" y="273" text-anchor="middle" font-size="8" font-weight="800" fill="#7c5b15">BUNKER</text>
-        <text x="258" y="238" text-anchor="middle" font-size="8" font-weight="800" fill="#7c5b15">BUNKER</text>
+        <text x="18" y="34" font-size="9" font-weight="800" fill="#f59e96">PENALTY</text>
+        <text x="46" y="38" font-size="9" font-weight="800" fill="#a7cfa9">ROUGH</text>
+        <text x="180" y="290" text-anchor="middle" font-size="10" font-weight="800" fill="rgba(255,255,255,0.45)">FAIRWAY</text>
+        <text x="102" y="238" text-anchor="middle" font-size="8" font-weight="800" fill="#7c5b15">BUNKER</text>
+        <text x="258" y="208" text-anchor="middle" font-size="8" font-weight="800" fill="#7c5b15">BUNKER</text>
       `;
     }
 
@@ -1491,30 +1513,30 @@
           <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(217,72,59,0.28)" stroke-width="3"/>
         </pattern>
       </defs>
-      <rect x="0" y="0" width="360" height="540" fill="#2c1d1c"/>
-      <rect x="0" y="0" width="360" height="540" fill="url(#penHatchMerged)"/>
-      <rect x="14" y="10" width="332" height="520" rx="22" fill="none" stroke="#d9483b" stroke-width="2" stroke-dasharray="6 4"/>
-      <rect x="34" y="22" width="292" height="496" rx="28" fill="#2f5739" stroke="#477a52" stroke-width="1.5"/>
-      <path d="M 146 488
-               C 138 430, 128 360, 128 280
-               C 128 200, 138 140, 146 114
-               L 218 114
-               C 226 145, 232 210, 232 280
-               C 232 355, 224 430, 214 488 Z"
+      <rect x="0" y="0" width="360" height="460" fill="#2c1d1c"/>
+      <rect x="0" y="0" width="360" height="460" fill="url(#penHatchMerged)"/>
+      <rect x="14" y="8" width="332" height="444" rx="22" fill="none" stroke="#d9483b" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="34" y="18" width="292" height="426" rx="28" fill="#2f5739" stroke="#477a52" stroke-width="1.5"/>
+      <path d="M 146 414
+               C 138 365, 128 305, 128 240
+               C 128 175, 138 122, 146 98
+               L 218 98
+               C 226 125, 232 180, 232 240
+               C 232 305, 224 365, 214 414 Z"
             fill="#56995d" stroke="#70b377" stroke-width="1.5"/>
       <ellipse cx="${PIN.x}" cy="${PIN.y}" rx="46" ry="34" fill="#6bc26d" stroke="#a3e4a5" stroke-width="2"/>
     `;
     BUNKERS.forEach(b => {
       html += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" transform="rotate(${b.rot} ${b.cx} ${b.cy})" fill="#e6cf98" stroke="#c7a967" stroke-width="1.5"/>`;
     });
-    html += `<rect x="156" y="490" width="48" height="16" rx="5" fill="#46824d" stroke="#a3e4a5" stroke-width="1.2"/>`;
-    html += `<text x="180" y="502" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">TEE</text>`;
+    html += `<rect x="156" y="414" width="48" height="16" rx="5" fill="#46824d" stroke="#a3e4a5" stroke-width="1.2"/>`;
+    html += `<text x="180" y="426" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">TEE</text>`;
 
     rings.forEach(r => {
       const rad = r * PX_PER_UNIT;
       html += `<circle cx="${PIN.x}" cy="${PIN.y}" r="${rad}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.1" stroke-dasharray="4 4"/>`;
       const ly = PIN.y + rad;
-      if (ly < 515) {
+      if (ly < 438) {
         html += `
           <rect x="284" y="${ly - 9}" width="38" height="15" rx="4" fill="rgba(16,28,18,0.72)"/>
           <text x="303" y="${ly + 2}" text-anchor="middle" font-size="10" font-weight="800" fill="#eef7ef">${r}${unit}</text>
@@ -1542,17 +1564,18 @@
            <span class="leg-item"><span class="dot" style="background:var(--penalty)"></span>패널티</span>`;
     }
 
+    const PAR_LINE_COLORS = { 3: '#38bdf8', 4: '#fde047', 5: '#c084fc' };
     holes.forEach(({ h, hd }) => {
       if (mergedCoursePar !== 'all' && hd.par !== Number(mergedCoursePar)) return;
       const parCol = PAR_COLORS[hd.par] || '#16a34a';
       if ((mergedFilter === 'all' || mergedFilter === 'tee') && hd.shots.length >= 1) {
-        const lineCol = mergedCourseColor === 'par' ? parCol : 'rgba(255,255,255,0.35)';
+        const lineCol = mergedCourseColor === 'par' ? (PAR_LINE_COLORS[hd.par] || '#fde047') : '#fde047';
         const first = hd.shots[0];
-        html += `<line x1="${TEE.x}" y1="${TEE.y}" x2="${first.x}" y2="${first.y}" stroke="${lineCol}" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+        html += `<line x1="${TEE.x}" y1="${TEE.y}" x2="${first.x}" y2="${first.y}" stroke="${lineCol}" stroke-opacity="0.9" stroke-width="1.8" stroke-dasharray="4 3"/>`;
         if (mergedFilter === 'all') {
           for (let i = 0; i < hd.shots.length - 1; i++) {
             const a = hd.shots[i], b = hd.shots[i + 1];
-            html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${lineCol}" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+            html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${lineCol}" stroke-opacity="0.9" stroke-width="1.8" stroke-dasharray="4 3"/>`;
           }
         }
       }
@@ -1787,7 +1810,7 @@
           <span>${h}H <span class="par-tag p${hd.par}" style="padding:1px 5px;font-size:10px;">P${hd.par}</span></span>
           <span>${st.score > 0 ? `${st.score}타` : '-'}</span>
         </div>
-        <svg viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
       `;
       renderCourseSvg(div.querySelector('svg'), hd, true);
       div.onclick = () => {
@@ -2216,11 +2239,11 @@
       dual.innerHTML = `
         <div class="map-box">
           <div style="text-align:center;color:#fff;font-size:11px;font-weight:800;padding:4px 0;" id="dualTitleA"></div>
-          <svg id="dualSvgA" viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+          <svg id="dualSvgA" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
         <div class="map-box">
           <div style="text-align:center;color:#fff;font-size:11px;font-weight:800;padding:4px 0;" id="dualTitleB"></div>
-          <svg id="dualSvgB" viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+          <svg id="dualSvgB" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
       `;
       dual.querySelector('#dualTitleA').textContent = `${a.date} · ${a.course}`;
