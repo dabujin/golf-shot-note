@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1d6b3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>골프 샷 노트</title>
+<style>
+  :root {
+    --bg: #f3f5f0;
+    --surface: #ffffff;
+    --surface-2: #e9ede4;
+    --border: #d5dcd0;
+    --text: #18221a;
+    --text-muted: #5a6b5d;
+    --accent: #1d6b3a;
+    --accent-soft: #e3f1e7;
+
+    --penalty: #d9483b;
+    --penalty-bg: #fdebe9;
+    --rough: #365e41;
+    --rough-badge: #5c7a38;
+    --fairway: #56995d;
+    --fairway-badge: #1e8449;
+    --bunker: #e6cf98;
+    --bunker-badge: #b7851e;
+    --green: #6bc26d;
+    --green-badge: #15803d;
+
+    --birdie: #1d6b3a;
+    --par: #2d3a30;
+    --bogey: #c26a19;
+    --double: #c43b30;
+
+    --par3: #2563eb;
+    --par3-bg: rgba(37, 99, 235, 0.12);
+    --par4: #16a34a;
+    --par4-bg: rgba(22, 163, 74, 0.12);
+    --par5: #9333ea;
+    --par5-bg: rgba(147, 51, 234, 0.12);
+
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(20, 40, 24, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1611;
+      --surface: #18221a;
+      --surface-2: #212e24;
+      --border: #2d3e31;
+      --text: #eef3ee;
+      --text-muted: #98ab9b;
+      --accent: #4cc374;
+      --accent-soft: #1a3523;
+
+      --penalty: #e35d50;
+      --penalty-bg: #3b1c19;
+      --rough: #274730;
+      --rough-badge: #7c9e52;
+      --fairway: #3f7c46;
+      --fairway-badge: #34a862;
+      --bunker: #c5ad73;
+      --bunker-badge: #d99f2b;
+      --green: #4da652;
+      --green-badge: #4ade80;
+
+      --birdie: #4cc374;
+      --par: #d8e3da;
+      --bogey: #f59e0b;
+      --double: #f87171;
+
+      --par3: #60a5fa;
+      --par3-bg: rgba(96, 165, 250, 0.18);
+      --par4: #4ade80;
+      --par4-bg: rgba(74, 222, 128, 0.16);
+      --par5: #c084fc;
+      --par5-bg: rgba(192, 132, 252, 0.18);
+
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+
+  .num {
+    font-family: "Barlow Condensed", "JetBrains Mono", "Pretendard", sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 10px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .seg {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 2px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .seg button.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  .unit-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 9px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  /* Hole strip */
+  .hole-strip-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .hole-strip-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .hole-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .hole-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .hole-title {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .par-pills {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .par-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .par-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .hole-strip {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .hole-strip::-webkit-scrollbar { display: none; }
+  .hole-chip {
+    flex: 0 0 auto;
+    min-width: 38px;
+    padding: 5px 6px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    text-align: center;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .hole-chip.active {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+  }
+  .hole-chip .h-num { display: block; font-size: 12px; font-weight: 800; }
+  .hole-chip .h-sc {
+    display: block;
+    font-size: 10px;
+    opacity: 0.8;
+    margin-top: 1px;
+  }
+
+  /* Main layout */
+  .hole-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 820px) {
+    .hole-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      align-items: start;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Course SVG */
+  .map-box {
+    position: relative;
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #1a2d1e;
+    touch-action: manipulation;
+  }
+  .map-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    cursor: crosshair;
+  }
+
+  .map-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 11px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn.danger {
+    color: var(--penalty);
+    border-color: rgba(217, 72, 59, 0.35);
+    background: var(--penalty-bg);
+  }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* Right column stack */
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  /* Score / Putt / Penalty counters */
+  .stats-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .stat-box.manual {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .auto-tag {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .stat-box.manual .auto-tag {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .stat-val {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 2px 0;
+  }
+  .stat-ctrl {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+  }
+  .mini-btn {
+    width: 28px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* Putting green card */
+  .green-box {
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #1b4d27;
+  }
+  .green-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    cursor: crosshair;
+  }
+
+  /* Shot list */
+  .shot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .shot-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    font-size: 13px;
+  }
+  .shot-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .shot-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .zone-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .shot-dist {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .del-x {
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 5px;
+  }
+
+  /* Summary view */
+  .summary-kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 640px) {
+    .summary-kpis {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .kpi-val { font-size: 24px; font-weight: 800; margin-top: 2px; }
+  .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+  .dist-bars {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .dist-chip {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+  .dist-chip strong { display: block; font-size: 18px; }
+  .dist-chip span { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+
+  .par-perf-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  @media (max-width: 520px) {
+    .par-perf-grid { grid-template-columns: 1fr; }
+  }
+  .par-perf-card {
+    background: var(--surface-2);
+    border-radius: 12px;
+    padding: 10px 12px;
+    border-top: 3px solid var(--par4);
+  }
+  .par-perf-card.p3 { border-top-color: var(--par3); }
+  .par-perf-card.p4 { border-top-color: var(--par4); }
+  .par-perf-card.p5 { border-top-color: var(--par5); }
+  .par-perf-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .par-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .par-tag.p3 { background: var(--par3-bg); color: var(--par3); }
+  .par-tag.p4 { background: var(--par4-bg); color: var(--par4); }
+  .par-tag.p5 { background: var(--par5-bg); color: var(--par5); }
+  .par-perf-avg { font-size: 20px; font-weight: 800; }
+  .par-perf-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+  .green-ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .scorecard-scroll {
+    overflow-x: auto;
+    min-width: 0;
+  }
+  .sc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    text-align: center;
+    min-width: 480px;
+  }
+  .sc-table th, .sc-table td {
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sc-table th { color: var(--text-muted); font-weight: 700; }
+  .sc-table td.hole-link { font-weight: 800; color: var(--accent); cursor: pointer; }
+  .sc-tot { font-weight: 800; background: var(--surface-2); }
+
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (min-width: 640px) {
+    .mini-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+  .mini-hole {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    cursor: pointer;
+  }
+  .mini-hole-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .mini-hole svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+  }
+
+  .hidden { display: none !important; }
+  .confirm-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+  }
+  .save-round-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-end;
+    margin-bottom: 8px;
+  }
+  .save-round-form {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .save-round-form input {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+  }
+  .compare-selects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .compare-selects select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    font-weight: 700;
+  }
+  .compare-dual-maps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  @media (max-width: 520px) {
+    .compare-dual-maps { grid-template-columns: 1fr; }
+  }
+  .round-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
+    margin-bottom: 8px;
+  }
+  .round-item-info { min-width: 0; }
+  .round-item-title { font-weight: 800; font-size: 14px; }
+  .round-item-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .round-item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">⛳</div>
+      <div>
+        <div class="brand-title">골프 샷 노트</div>
+        <div class="brand-sub" id="roundStatus">18홀 라운드 기록</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="unit-btn num" id="unitToggle" title="거리 단위 전환">m</button>
+      <div class="seg">
+        <button id="tabHole" class="active">홀별 기록</button>
+        <button id="tabSummary">전체 18홀</button>
+        <button id="tabCompare">라운드 비교</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOLE VIEW -->
+  <section id="holeView">
+    <div class="hole-strip-wrap">
+      <div class="hole-strip-head">
+        <div class="hole-nav">
+          <button class="icon-btn" id="prevHole" aria-label="이전 홀">‹</button>
+          <div class="hole-title-group">
+            <span class="hole-title num" id="holeTitle">1H</span>
+            <div class="par-pills" id="parPills">
+              <button class="par-pill" data-par="3">Par 3</button>
+              <button class="par-pill" data-par="4">Par 4</button>
+              <button class="par-pill" data-par="5">Par 5</button>
+            </div>
+          </div>
+          <button class="icon-btn" id="nextHole" aria-label="다음 홀">›</button>
+        </div>
+        <span class="hint" id="holeDiffText">Par 4</span>
+      </div>
+      <div class="hole-strip" id="holeStrip"></div>
+    </div>
+
+    <div class="hole-grid">
+      <!-- Left: Course Map -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">코스 샷 맵 <span class="hint">(탭해서 샷 찍기)</span></div>
+          <span class="hint num" id="pinDistHint">핀 기준 50~300<span class="unit-label">m</span></span>
+        </div>
+        <div class="legend">
+          <span class="leg-item"><span class="dot" style="background:var(--fairway-badge)"></span>페어웨이</span>
+          <span class="leg-item"><span class="dot" style="background:var(--green-badge)"></span>그린</span>
+          <span class="leg-item"><span class="dot" style="background:var(--rough-badge)"></span>러프</span>
+          <span class="leg-item"><span class="dot" style="background:var(--bunker-badge)"></span>벙커</span>
+          <span class="leg-item"><span class="dot" style="background:var(--penalty)"></span>패널티</span>
+        </div>
+        <div class="map-box">
+          <svg id="courseSvg" viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="map-toolbar">
+          <div class="btn-row">
+            <button class="btn" id="undoCourseBtn">마지막 샷 취소</button>
+            <button class="btn danger" id="clearHoleBtn">이 홀 초기화</button>
+          </div>
+          <span class="hint" id="lastShotInfo">맵을 눌러 1번 샷 기록</span>
+        </div>
+      </div>
+
+      <!-- Right: Stats + Putting Green + Shot Log -->
+      <div class="right-stack">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">홀 스코어 · 퍼팅 · 패널티</div>
+            <span class="hint">자동 계산 / +- 수정 가능</span>
+          </div>
+          <div class="stats-3" id="stats3"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">퍼팅 그린 (별도 기록)</div>
+            <button class="btn primary" id="addPuttQuick">+ 퍼트 1 추가</button>
+          </div>
+          <div class="green-box" style="max-width:340px;margin:0 auto;">
+            <svg id="greenSvg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="map-toolbar">
+            <span class="hint">그린을 탭하면 퍼팅 위치와 순서(P1, P2…)가 기록됩니다</span>
+            <button class="btn" id="undoPuttBtn">마지막 퍼트 취소</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">샷 순서 기록 <span class="hint">(구역 배지 탭으로 변경)</span></div>
+            <span class="hint num" id="shotCountBadge">0샷</span>
+          </div>
+          <div class="shot-list" id="shotList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY VIEW -->
+  <section id="summaryView" class="hidden">
+    <div class="save-round-bar" id="topActionBar">
+      <button class="btn primary" id="openSaveRoundBtn">이 라운드 저장</button>
+      <div id="topResetWrap">
+        <button class="btn danger" id="topResetRoundBtn">전체 샷 초기화</button>
+      </div>
+    </div>
+    <div class="save-round-form hidden" id="saveRoundForm">
+      <input type="date" id="saveRoundDate">
+      <input type="text" id="saveRoundCourse" placeholder="골프장 이름 (예: 이천 웰링턴)" maxlength="30" style="flex:1;min-width:150px;">
+      <button class="btn primary" id="confirmSaveRoundBtn">저장하기</button>
+      <button class="btn" id="cancelSaveRoundBtn">취소</button>
+    </div>
+    <div class="summary-kpis" id="summaryKpis"></div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">구역별 샷 분포 (페어웨이 · 그린 · 러프 · 벙커 · 패널티)</div>
+        <span class="hint" id="accuracyHint"></span>
+      </div>
+      <div class="dist-bars" id="zoneDistBars"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">1~18홀 전체 샷 합쳐 보기</div>
+        <div class="seg" id="mergedColorSeg">
+          <button class="active" data-mcolor="par">Par별 색상</button>
+          <button data-mcolor="zone">구역별 색상</button>
+        </div>
+      </div>
+      <div class="green-ctrl-row">
+        <div class="seg" id="mergedFilterSeg">
+          <button class="active" data-mfilter="all">전체 샷</button>
+          <button data-mfilter="tee">티샷(1번)</button>
+          <button data-mfilter="approach">어프로치</button>
+        </div>
+        <div class="seg" id="mergedCourseParSeg">
+          <button class="active" data-mpar="all">전체 Par</button>
+          <button data-mpar="3">Par 3</button>
+          <button data-mpar="4">Par 4</button>
+          <button data-mpar="5">Par 5</button>
+        </div>
+      </div>
+      <div class="legend" id="mergedCourseLegend">
+        <span class="leg-item"><span class="dot" style="background:var(--par3)"></span>Par 3</span>
+        <span class="leg-item"><span class="dot" style="background:var(--par4)"></span>Par 4</span>
+        <span class="leg-item"><span class="dot" style="background:var(--par5)"></span>Par 5</span>
+      </div>
+      <div class="map-box" style="max-width:440px;margin:0 auto;">
+        <svg id="mergedCourseSvg" viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="map-toolbar" style="justify-content:center;">
+        <span class="hint" id="mergedShotHint">점을 누르면 홀·샷 번호·거리를 확인할 수 있어요</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">1~18홀 전체 퍼팅 그린 합쳐 보기</div>
+        <div class="seg" id="mergedGreenZoomSeg">
+          <button class="active" data-gzoom="1">1x 전체</button>
+          <button data-gzoom="2">2x (5m권)</button>
+          <button data-gzoom="3.5">3.5x (2m권)</button>
+        </div>
+      </div>
+      <div class="green-ctrl-row">
+        <div class="seg" id="mergedGreenFilterSeg">
+          <button class="active" data-gfilter="all">전체</button>
+          <button data-gfilter="one">원펏</button>
+          <button data-gfilter="two">2퍼트</button>
+          <button data-gfilter="threeplus">3퍼트+</button>
+          <button data-gfilter="first">첫 퍼트</button>
+        </div>
+        <div class="seg" id="mergedGreenParSeg">
+          <button class="active" data-gpar="all">전체 Par</button>
+          <button data-gpar="3">Par 3</button>
+          <button data-gpar="4">Par 4</button>
+          <button data-gpar="5">Par 5</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span class="leg-item"><span class="dot" style="background:var(--par3)"></span>Par 3</span>
+        <span class="leg-item"><span class="dot" style="background:var(--par4)"></span>Par 4</span>
+        <span class="leg-item"><span class="dot" style="background:var(--par5)"></span>Par 5</span>
+        <span class="leg-item" style="margin-left:auto;">★금색: 원펏 · 흰색: P1 · 주황: P2+</span>
+      </div>
+      <div class="green-box" style="max-width:380px;margin:0 auto;">
+        <svg id="mergedGreenSvg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="map-toolbar" style="justify-content:center;">
+        <span class="hint" id="mergedPuttHint">점을 누르면 홀·Par·퍼트 순서(P1, P2…)를 확인할 수 있어요</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">18홀 스코어카드</div>
+        <span class="hint">홀 번호를 누르면 이동</span>
+      </div>
+      <div class="scorecard-scroll" id="scorecardWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">홀별 미니 맵</div>
+        <div id="resetWrap">
+          <button class="btn danger" id="resetRoundBtn">새 라운드 시작</button>
+        </div>
+      </div>
+      <div class="mini-grid" id="miniGrid"></div>
+    </div>
+  </section>
+
+  <!-- COMPARE VIEW -->
+  <section id="compareView" class="hidden">
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">저장된 라운드 목록</div>
+        <span class="hint" id="savedRoundCount">0개</span>
+      </div>
+      <div id="savedRoundsList"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:10px;" id="compareBoardCard">
+      <div class="card-head">
+        <div class="card-title">두 라운드 나란히 비교</div>
+        <span class="hint">비교할 라운드 선택</span>
+      </div>
+      <div class="compare-selects">
+        <select id="compareSelectA"></select>
+        <select id="compareSelectB"></select>
+      </div>
+      <div id="compareTableWrap"></div>
+      <div class="compare-dual-maps" id="compareDualMaps"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">기록 백업 · 복원</div>
+        <span class="hint">HTML 파일 사용 시 기기 간 이동용</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn" id="exportBackupBtn">전체 라운드 백업 저장 (.json)</button>
+        <label class="btn" style="display:inline-flex;align-items:center;cursor:pointer;">
+          백업 불러오기
+          <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none;">
+        </label>
+        <span class="hint" id="backupStatus"></span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const DEFAULT_PARS = [4,4,3,5,4,4,3,4,5, 4,4,3,5,4,4,3,4,5];
+  const ZONES = ['fairway', 'green', 'rough', 'bunker', 'penalty'];
+  const ZONE_META = {
+    fairway: { label: '페어웨이', color: '#1e8449' },
+    green:   { label: '그린',     color: '#15803d' },
+    rough:   { label: '러프',     color: '#5c7a38' },
+    bunker:  { label: '벙커',     color: '#b7851e' },
+    penalty: { label: '패널티',   color: '#d9483b' }
+  };
+
+  // Course geometry constants (viewBox 0 0 360 540)
+  // Pin at (180, 78), Tee at (180, 498) -> 420px = 350m (1.2 px per m)
+  const PIN = { x: 180, y: 78 };
+  const TEE = { x: 180, y: 498 };
+  const PX_PER_UNIT = 1.2; // 300 units = 360px (78 + 360 = 438), 350 units = 420px
+
+  // Bunkers: left & right fairway bunkers + green-side bunkers
+  const BUNKERS = [
+    { cx: 102, cy: 270, rx: 19, ry: 34, rot: -10 }, // Left fairway bunker
+    { cx: 258, cy: 235, rx: 19, ry: 32, rot: 12 },  // Right fairway bunker
+    { cx: 122, cy: 108, rx: 18, ry: 14, rot: -18 }, // Left green-side bunker
+    { cx: 238, cy: 96,  rx: 18, ry: 15, rot: 16 }   // Right green-side bunker
+  ];
+
+  // State
+  let currentHole = Number(sessionStorage.getItem('golf_tab_hole') || 1);
+  let currentTab = sessionStorage.getItem('golf_tab_view') || 'hole';
+
+  function loadMeta() {
+    try {
+      const raw = localStorage.getItem('golf_meta');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return { unit: 'm' };
+  }
+  function saveMeta(m) {
+    localStorage.setItem('golf_meta', JSON.stringify(m));
+  }
+
+  function defaultHole(h) {
+    return {
+      par: DEFAULT_PARS[h - 1] || 4,
+      shots: [],   // { x, y, zone }
+      putts: [],   // { x, y }
+      manualScore: null,
+      manualPutts: null,
+      manualPenalty: null
+    };
+  }
+  function loadHole(h) {
+    try {
+      const raw = localStorage.getItem(`golf_hole_${h}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { ...defaultHole(h), ...parsed };
+      }
+    } catch {}
+    return defaultHole(h);
+  }
+  function saveHole(h, data) {
+    localStorage.setItem(`golf_hole_${h}`, JSON.stringify(data));
+  }
+
+  let meta = loadMeta();
+
+  function detectZone(x, y) {
+    // 1. Penalty outer boundary (outside rough frame)
+    // Rough outer rounded rect: x in [32..328], y in [22..518]
+    if (x < 34 || x > 326 || y < 22 || y > 518) return 'penalty';
+
+    // 2. Green ellipse around PIN (cx=180, cy=78, rx=46, ry=34)
+    const gx = (x - PIN.x) / 46;
+    const gy = (y - PIN.y) / 34;
+    if (gx * gx + gy * gy <= 1) return 'green';
+
+    // 3. Bunkers (left/right fairway & greenside)
+    for (const b of BUNKERS) {
+      const rad = (-b.rot * Math.PI) / 180;
+      const dx = x - b.cx;
+      const dy = y - b.cy;
+      const rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+      const ry = dx * Math.sin(rad) + dy * Math.cos(rad);
+      if ((rx * rx) / (b.rx * b.rx) + (ry * ry) / (b.ry * b.ry) <= 1) return 'bunker';
+    }
+
+    // 4. Fairway corridor (tapers slightly near tee and green)
+    if (y >= 112 && y <= 488) {
+      // slight dogleg/organic wave center
+      const center = 180 + Math.sin((y - 112) / 120) * 6;
+      const halfW = y > 430 ? 34 : (y < 155 ? 42 : 52);
+      if (Math.abs(x - center) <= halfW) return 'fairway';
+    }
+
+    // 5. Otherwise Rough
+    return 'rough';
+  }
+
+  function calcStats(hd) {
+    const autoPenalty = hd.shots.filter(s => s.zone === 'penalty').length;
+    const autoPutts = hd.putts.length;
+    const autoScore = hd.shots.length + autoPutts + autoPenalty;
+
+    const penalty = hd.manualPenalty !== null ? hd.manualPenalty : autoPenalty;
+    const putts = hd.manualPutts !== null ? hd.manualPutts : autoPutts;
+    const score = hd.manualScore !== null
+      ? hd.manualScore
+      : (hd.shots.length + putts + penalty);
+
+    return {
+      score, putts, penalty,
+      autoScore, autoPutts, autoPenalty,
+      isManualScore: hd.manualScore !== null,
+      isManualPutts: hd.manualPutts !== null,
+      isManualPenalty: hd.manualPenalty !== null
+    };
+  }
+
+  function distToPin(x, y) {
+    const px = Math.hypot(x - PIN.x, y - PIN.y);
+    return Math.round(px / PX_PER_UNIT);
+  }
+
+  function renderCourseSvg(svgEl, hd, mini = false) {
+    const unit = meta.unit;
+    const rings = [50, 100, 150, 200, 250, 300];
+
+    let html = `
+      <defs>
+        <pattern id="penHatch${mini?'m':''}" width="10" height="10" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(217,72,59,0.28)" stroke-width="3"/>
+        </pattern>
+      </defs>
+      <!-- Penalty zone outer -->
+      <rect x="0" y="0" width="360" height="540" fill="#2c1d1c"/>
+      <rect x="0" y="0" width="360" height="540" fill="url(#penHatch${mini?'m':''})"/>
+      <rect x="14" y="10" width="332" height="520" rx="22" fill="none" stroke="#d9483b" stroke-width="2" stroke-dasharray="6 4"/>
+
+      <!-- Rough -->
+      <rect x="34" y="22" width="292" height="496" rx="28" fill="#2f5739" stroke="#477a52" stroke-width="1.5"/>
+
+      <!-- Fairway -->
+      <path d="M 146 488
+               C 138 430, 128 360, 128 280
+               C 128 200, 138 140, 146 114
+               L 218 114
+               C 226 145, 232 210, 232 280
+               C 232 355, 224 430, 214 488 Z"
+            fill="#56995d" stroke="#70b377" stroke-width="1.5"/>
+
+      <!-- Green -->
+      <ellipse cx="${PIN.x}" cy="${PIN.y}" rx="46" ry="34" fill="#6bc26d" stroke="#a3e4a5" stroke-width="2"/>
+    `;
+
+    // Bunkers
+    BUNKERS.forEach(b => {
+      html += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" transform="rotate(${b.rot} ${b.cx} ${b.cy})" fill="#e6cf98" stroke="#c7a967" stroke-width="1.5"/>`;
+    });
+
+    // Tee box
+    html += `<rect x="156" y="490" width="48" height="16" rx="5" fill="#46824d" stroke="#a3e4a5" stroke-width="1.2"/>`;
+    if (!mini) {
+      html += `<text x="180" y="502" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">TEE</text>`;
+    }
+
+    // Distance rings from PIN: 50..300
+    rings.forEach(r => {
+      const rad = r * PX_PER_UNIT;
+      html += `<circle cx="${PIN.x}" cy="${PIN.y}" r="${rad}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="${mini?0.8:1.1}" stroke-dasharray="${mini?'3 3':'4 4'}"/>`;
+      if (!mini) {
+        const ly = PIN.y + rad;
+        if (ly < 515) {
+          html += `
+            <rect x="284" y="${ly - 9}" width="38" height="15" rx="4" fill="rgba(16,28,18,0.72)"/>
+            <text x="303" y="${ly + 2}" text-anchor="middle" font-size="10" font-weight="800" fill="#eef7ef">${r}${unit}</text>
+          `;
+        }
+      }
+    });
+
+    // Zone labels on full map
+    if (!mini) {
+      html += `
+        <text x="18" y="38" font-size="9" font-weight="800" fill="#f59e96">PENALTY</text>
+        <text x="46" y="42" font-size="9" font-weight="800" fill="#a7cfa9">ROUGH</text>
+        <text x="180" y="340" text-anchor="middle" font-size="10" font-weight="800" fill="rgba(255,255,255,0.45)">FAIRWAY</text>
+        <text x="102" y="273" text-anchor="middle" font-size="8" font-weight="800" fill="#7c5b15">BUNKER</text>
+        <text x="258" y="238" text-anchor="middle" font-size="8" font-weight="800" fill="#7c5b15">BUNKER</text>
+      `;
+    }
+
+    // Pin flag
+    html += `
+      <circle cx="${PIN.x}" cy="${PIN.y}" r="${mini?3:4}" fill="#18221a" stroke="#fff" stroke-width="1"/>
+      <line x1="${PIN.x}" y1="${PIN.y}" x2="${PIN.x}" y2="${PIN.y - (mini?14:22)}" stroke="#fff" stroke-width="${mini?1.5:2}"/>
+      <polygon points="${PIN.x},${PIN.y - (mini?14:22)} ${PIN.x + (mini?10:15)},${PIN.y - (mini?10:17)} ${PIN.x},${PIN.y - (mini?6:12)}" fill="#ef4444"/>
+    `;
+
+    // Shot lines
+    if (hd.shots.length > 1) {
+      for (let i = 0; i < hd.shots.length - 1; i++) {
+        const a = hd.shots[i], b = hd.shots[i + 1];
+        html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#ffffff" stroke-width="${mini?1.8:2.4}" stroke-dasharray="${mini?'3 2':'5 4'}" opacity="0.9"/>`;
+      }
+    }
+
+    // Shot markers with sequence numbers
+    hd.shots.forEach((s, idx) => {
+      const col = ZONE_META[s.zone]?.color || '#1e8449';
+      const r = mini ? 8 : 11;
+      html += `
+        <g>
+          <circle cx="${s.x}" cy="${s.y}" r="${r}" fill="${col}" stroke="#fff" stroke-width="${mini?1.5:2}"/>
+          <text x="${s.x}" y="${s.y + (mini?3:4)}" text-anchor="middle" font-size="${mini?9:11}" font-weight="800" fill="#fff">${idx + 1}</text>
+        </g>
+      `;
+    });
+
+    svgEl.innerHTML = html;
+  }
+
+  function renderGreenSvg(svgEl, hd) {
+    // ViewBox 0 0 320 320, circular green, cup at (160, 160), 1m(ft) = 9px
+    const cup = { x: 160, y: 160 };
+    const unit = meta.unit === 'yd' ? 'ft' : 'm';
+    let html = `
+      <rect x="0" y="0" width="320" height="320" fill="#1b4d27"/>
+      <circle cx="160" cy="160" r="146" fill="#59b35c" stroke="#9be39e" stroke-width="2"/>
+      <!-- Distance circles from cup: 2, 5, 10, 15 (9px per unit) -->
+      <circle cx="${cup.x}" cy="${cup.y}" r="18" fill="none" stroke="rgba(255,255,255,0.34)" stroke-dasharray="3 3"/>
+      <circle cx="${cup.x}" cy="${cup.y}" r="45" fill="none" stroke="rgba(255,255,255,0.34)" stroke-dasharray="3 3"/>
+      <circle cx="${cup.x}" cy="${cup.y}" r="90" fill="none" stroke="rgba(255,255,255,0.32)" stroke-dasharray="3 3"/>
+      <circle cx="${cup.x}" cy="${cup.y}" r="135" fill="none" stroke="rgba(255,255,255,0.28)" stroke-dasharray="3 3"/>
+      <text x="${cup.x + 19}" y="${cup.y + 3.5}" font-size="8.5" font-weight="700" fill="rgba(255,255,255,0.85)">2${unit}</text>
+      <text x="${cup.x + 47}" y="${cup.y + 3.5}" font-size="8.5" font-weight="700" fill="rgba(255,255,255,0.85)">5${unit}</text>
+      <text x="${cup.x + 92}" y="${cup.y + 3.5}" font-size="8.5" font-weight="700" fill="rgba(255,255,255,0.85)">10${unit}</text>
+      <text x="${cup.x}" y="${cup.y + 145}" text-anchor="middle" font-size="8.5" font-weight="700" fill="rgba(255,255,255,0.85)">15${unit}</text>
+
+      <!-- Cup -->
+      <circle cx="${cup.x}" cy="${cup.y}" r="5.5" fill="#18221a" stroke="#fff" stroke-width="1.5"/>
+      <line x1="${cup.x}" y1="${cup.y}" x2="${cup.x}" y2="${cup.y - 16}" stroke="#fff" stroke-width="1.6"/>
+      <polygon points="${cup.x},${cup.y - 16} ${cup.x + 11},${cup.y - 12} ${cup.x},${cup.y - 8}" fill="#ef4444"/>
+    `;
+
+    if (hd.putts.length === 1) {
+      const p = hd.putts[0];
+      html += `<line x1="${p.x}" y1="${p.y}" x2="${cup.x}" y2="${cup.y}" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="4 3"/>`;
+      html += `
+        <circle cx="${p.x}" cy="${p.y}" r="11" fill="#0f766e" stroke="#fbbf24" stroke-width="2.6"/>
+        <text x="${p.x}" y="${p.y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#fef08a">★1</text>
+      `;
+    } else {
+      if (hd.putts.length > 1) {
+        for (let i = 0; i < hd.putts.length - 1; i++) {
+          const a = hd.putts[i], b = hd.putts[i + 1];
+          html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#fff" stroke-width="2" stroke-dasharray="4 3"/>`;
+        }
+        const lastP = hd.putts[hd.putts.length - 1];
+        html += `<line x1="${lastP.x}" y1="${lastP.y}" x2="${cup.x}" y2="${cup.y}" stroke="rgba(255,255,255,0.65)" stroke-width="1.6" stroke-dasharray="2 3"/>`;
+      }
+      hd.putts.forEach((p, idx) => {
+        html += `
+          <circle cx="${p.x}" cy="${p.y}" r="10" fill="#0f766e" stroke="#fff" stroke-width="2"/>
+          <text x="${p.x}" y="${p.y + 3.5}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">P${idx + 1}</text>
+        `;
+      });
+    }
+
+    svgEl.innerHTML = html;
+  }
+
+  function renderHoleView() {
+    const hd = loadHole(currentHole);
+    const st = calcStats(hd);
+
+    document.getElementById('holeTitle').textContent = `${currentHole}H`;
+    document.querySelectorAll('#parPills .par-pill').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.par) === hd.par);
+    });
+
+    const diff = st.score - hd.par;
+    const diffStr = st.score === 0 ? `Par ${hd.par}` : (diff === 0 ? 'Even (Par)' : (diff > 0 ? `+${diff}` : `${diff}`));
+    document.getElementById('holeDiffText').textContent = `Par ${hd.par} · ${diffStr}`;
+    document.getElementById('prevHole').disabled = currentHole <= 1;
+    document.getElementById('nextHole').disabled = currentHole >= 18;
+
+    // Hole strip
+    const strip = document.getElementById('holeStrip');
+    strip.innerHTML = '';
+    for (let h = 1; h <= 18; h++) {
+      const hData = loadHole(h);
+      const hSt = calcStats(hData);
+      const chip = document.createElement('button');
+      chip.className = 'hole-chip' + (h === currentHole ? ' active' : '');
+      const pClr = hData.par === 3 ? 'var(--par3)' : (hData.par === 5 ? 'var(--par5)' : 'var(--par4)');
+      const scStyle = hSt.score > 0 ? '' : `color:${h === currentHole ? '#fff' : pClr};font-weight:800`;
+      chip.innerHTML = `<span class="h-num num">${h}H</span><span class="h-sc num" style="${scStyle}">${hSt.score > 0 ? hSt.score : `P${hData.par}`}</span>`;
+      chip.onclick = () => {
+        currentHole = h;
+        sessionStorage.setItem('golf_tab_hole', String(h));
+        renderHoleView();
+      };
+      strip.appendChild(chip);
+    }
+
+    // Course SVG & Green SVG
+    renderCourseSvg(document.getElementById('courseSvg'), hd, false);
+    renderGreenSvg(document.getElementById('greenSvg'), hd);
+
+    // Last shot info
+    const lastInfo = document.getElementById('lastShotInfo');
+    if (hd.shots.length > 0) {
+      const last = hd.shots[hd.shots.length - 1];
+      const d = distToPin(last.x, last.y);
+      lastInfo.textContent = `${hd.shots.length}번 샷: ${ZONE_META[last.zone].label} · 핀까지 ${d}${meta.unit}`;
+    } else {
+      lastInfo.textContent = '맵을 눌러 1번 샷 기록';
+    }
+
+    document.getElementById('undoCourseBtn').disabled = hd.shots.length === 0;
+    document.getElementById('undoPuttBtn').disabled = hd.putts.length === 0;
+
+    // 3 Stats (Score, Putts, Penalty)
+    const statsEl = document.getElementById('stats3');
+    const items = [
+      { key: 'manualScore', label: '스코어', val: st.score, manual: st.isManualScore, min: 0 },
+      { key: 'manualPutts', label: '퍼팅',   val: st.putts, manual: st.isManualPutts, min: 0 },
+      { key: 'manualPenalty', label: '패널티', val: st.penalty, manual: st.isManualPenalty, min: 0 }
+    ];
+    statsEl.innerHTML = items.map(it => `
+      <div class="stat-box ${it.manual ? 'manual' : ''}">
+        <div class="stat-label">
+          <span>${it.label}</span>
+          <button class="auto-tag" data-reset="${it.key}">${it.manual ? '수동(복귀)' : '자동'}</button>
+        </div>
+        <div class="stat-val num">${it.val}</div>
+        <div class="stat-ctrl">
+          <button class="mini-btn" data-step="-1" data-field="${it.key}" data-cur="${it.val}">-</button>
+          <button class="mini-btn" data-step="1" data-field="${it.key}" data-cur="${it.val}">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    statsEl.querySelectorAll('[data-step]').forEach(btn => {
+      btn.onclick = () => {
+        const field = btn.dataset.field;
+        const nextVal = Math.max(0, Number(btn.dataset.cur) + Number(btn.dataset.step));
+        const d = loadHole(currentHole);
+        d[field] = nextVal;
+        saveHole(currentHole, d);
+        renderHoleView();
+      };
+    });
+    statsEl.querySelectorAll('[data-reset]').forEach(btn => {
+      btn.onclick = () => {
+        const d = loadHole(currentHole);
+        if (d[btn.dataset.reset] !== null) {
+          d[btn.dataset.reset] = null;
+          saveHole(currentHole, d);
+          renderHoleView();
+        }
+      };
+    });
+
+    // Combined shot list
+    const listEl = document.getElementById('shotList');
+    const totalShown = hd.shots.length + hd.putts.length;
+    document.getElementById('shotCountBadge').textContent = `${totalShown}샷`;
+
+    if (totalShown === 0) {
+      listEl.innerHTML = `<div class="hint" style="padding:10px 4px;">아직 기록된 샷이 없습니다. 코스 맵이나 퍼팅 그린을 탭해 보세요.</div>`;
+    } else {
+      let rows = '';
+      hd.shots.forEach((s, i) => {
+        const zm = ZONE_META[s.zone];
+        const d = distToPin(s.x, s.y);
+        rows += `
+          <div class="shot-row">
+            <div class="shot-left">
+              <span class="shot-num num" style="background:${zm.color}">${i + 1}</span>
+              <button class="zone-pill" data-cycle-shot="${i}">${zm.label}</button>
+              <span class="shot-dist num">핀까지 ${d}${meta.unit}</span>
+            </div>
+            <button class="del-x" data-del-shot="${i}" aria-label="삭제">×</button>
+          </div>
+        `;
+      });
+      hd.putts.forEach((p, i) => {
+        const seq = hd.shots.length + i + 1;
+        rows += `
+          <div class="shot-row">
+            <div class="shot-left">
+              <span class="shot-num num" style="background:#0f766e">P${i + 1}</span>
+              <span class="zone-pill" style="cursor:default">그린 퍼팅 (${seq}타)</span>
+            </div>
+            <button class="del-x" data-del-putt="${i}" aria-label="삭제">×</button>
+          </div>
+        `;
+      });
+      listEl.innerHTML = rows;
+
+      listEl.querySelectorAll('[data-cycle-shot]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.cycleShot);
+          const d = loadHole(currentHole);
+          const cur = d.shots[idx].zone;
+          d.shots[idx].zone = ZONES[(ZONES.indexOf(cur) + 1) % ZONES.length];
+          saveHole(currentHole, d);
+          renderHoleView();
+        };
+      });
+      listEl.querySelectorAll('[data-del-shot]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.delShot);
+          const d = loadHole(currentHole);
+          d.shots.splice(idx, 1);
+          saveHole(currentHole, d);
+          renderHoleView();
+        };
+      });
+      listEl.querySelectorAll('[data-del-putt]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.delPutt);
+          const d = loadHole(currentHole);
+          d.putts.splice(idx, 1);
+          saveHole(currentHole, d);
+          renderHoleView();
+        };
+      });
+    }
+
+    // Update top status
+    updateRoundStatus();
+  }
+
+  function updateRoundStatus() {
+    let played = 0, totalScore = 0, totalPar = 0;
+    for (let h = 1; h <= 18; h++) {
+      const hd = loadHole(h);
+      const st = calcStats(hd);
+      if (st.score > 0) {
+        played++;
+        totalScore += st.score;
+        totalPar += hd.par;
+      }
+    }
+    const statusEl = document.getElementById('roundStatus');
+    if (played === 0) {
+      statusEl.textContent = '18홀 라운드 기록';
+    } else {
+      const d = totalScore - totalPar;
+      const ds = d === 0 ? 'E' : (d > 0 ? `+${d}` : `${d}`);
+      statusEl.textContent = `${played}/18홀 · ${totalScore}타 (${ds})`;
+    }
+  }
+
+  let mergedFilter = 'all';
+  let mergedCoursePar = 'all';
+  let mergedCourseColor = 'par';
+
+  function renderMergedCourseSvg(svgEl, holes) {
+    const unit = meta.unit;
+    const rings = [50, 100, 150, 200, 250, 300];
+    let html = `
+      <defs>
+        <pattern id="penHatchMerged" width="10" height="10" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(217,72,59,0.28)" stroke-width="3"/>
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="360" height="540" fill="#2c1d1c"/>
+      <rect x="0" y="0" width="360" height="540" fill="url(#penHatchMerged)"/>
+      <rect x="14" y="10" width="332" height="520" rx="22" fill="none" stroke="#d9483b" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="34" y="22" width="292" height="496" rx="28" fill="#2f5739" stroke="#477a52" stroke-width="1.5"/>
+      <path d="M 146 488
+               C 138 430, 128 360, 128 280
+               C 128 200, 138 140, 146 114
+               L 218 114
+               C 226 145, 232 210, 232 280
+               C 232 355, 224 430, 214 488 Z"
+            fill="#56995d" stroke="#70b377" stroke-width="1.5"/>
+      <ellipse cx="${PIN.x}" cy="${PIN.y}" rx="46" ry="34" fill="#6bc26d" stroke="#a3e4a5" stroke-width="2"/>
+    `;
+    BUNKERS.forEach(b => {
+      html += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" transform="rotate(${b.rot} ${b.cx} ${b.cy})" fill="#e6cf98" stroke="#c7a967" stroke-width="1.5"/>`;
+    });
+    html += `<rect x="156" y="490" width="48" height="16" rx="5" fill="#46824d" stroke="#a3e4a5" stroke-width="1.2"/>`;
+    html += `<text x="180" y="502" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">TEE</text>`;
+
+    rings.forEach(r => {
+      const rad = r * PX_PER_UNIT;
+      html += `<circle cx="${PIN.x}" cy="${PIN.y}" r="${rad}" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.1" stroke-dasharray="4 4"/>`;
+      const ly = PIN.y + rad;
+      if (ly < 515) {
+        html += `
+          <rect x="284" y="${ly - 9}" width="38" height="15" rx="4" fill="rgba(16,28,18,0.72)"/>
+          <text x="303" y="${ly + 2}" text-anchor="middle" font-size="10" font-weight="800" fill="#eef7ef">${r}${unit}</text>
+        `;
+      }
+    });
+
+    html += `
+      <circle cx="${PIN.x}" cy="${PIN.y}" r="4" fill="#18221a" stroke="#fff" stroke-width="1"/>
+      <line x1="${PIN.x}" y1="${PIN.y}" x2="${PIN.x}" y2="${PIN.y - 22}" stroke="#fff" stroke-width="2"/>
+      <polygon points="${PIN.x},${PIN.y - 22} ${PIN.x + 15},${PIN.y - 17} ${PIN.x},${PIN.y - 12}" fill="#ef4444"/>
+    `;
+
+    // All 18 holes shots merged
+    const legEl = document.getElementById('mergedCourseLegend');
+    if (legEl) {
+      legEl.innerHTML = mergedCourseColor === 'par'
+        ? `<span class="leg-item"><span class="dot" style="background:var(--par3)"></span>Par 3</span>
+           <span class="leg-item"><span class="dot" style="background:var(--par4)"></span>Par 4</span>
+           <span class="leg-item"><span class="dot" style="background:var(--par5)"></span>Par 5</span>`
+        : `<span class="leg-item"><span class="dot" style="background:var(--fairway-badge)"></span>페어웨이</span>
+           <span class="leg-item"><span class="dot" style="background:var(--green-badge)"></span>그린</span>
+           <span class="leg-item"><span class="dot" style="background:var(--rough-badge)"></span>러프</span>
+           <span class="leg-item"><span class="dot" style="background:var(--bunker-badge)"></span>벙커</span>
+           <span class="leg-item"><span class="dot" style="background:var(--penalty)"></span>패널티</span>`;
+    }
+
+    holes.forEach(({ h, hd }) => {
+      if (mergedCoursePar !== 'all' && hd.par !== Number(mergedCoursePar)) return;
+      const parCol = PAR_COLORS[hd.par] || '#16a34a';
+      if (mergedFilter === 'all' && hd.shots.length > 1) {
+        const lineCol = mergedCourseColor === 'par' ? parCol : 'rgba(255,255,255,0.35)';
+        for (let i = 0; i < hd.shots.length - 1; i++) {
+          const a = hd.shots[i], b = hd.shots[i + 1];
+          html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${lineCol}" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+        }
+      }
+      hd.shots.forEach((s, idx) => {
+        if (mergedFilter === 'tee' && idx !== 0) return;
+        if (mergedFilter === 'approach' && idx === 0) return;
+        const col = mergedCourseColor === 'par' ? parCol : (ZONE_META[s.zone]?.color || '#1e8449');
+        const d = distToPin(s.x, s.y);
+        html += `
+          <g class="merged-shot" data-info="${h}H (Par ${hd.par}) · ${idx + 1}번 샷 · ${ZONE_META[s.zone].label} · 핀까지 ${d}${unit}" style="cursor:pointer">
+            <circle cx="${s.x}" cy="${s.y}" r="9.5" fill="${col}" stroke="#fff" stroke-width="1.6"/>
+            <text x="${s.x}" y="${s.y + 3}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">${h}</text>
+          </g>
+        `;
+      });
+    });
+
+    svgEl.innerHTML = html;
+    svgEl.querySelectorAll('.merged-shot').forEach(g => {
+      g.onclick = () => {
+        document.getElementById('mergedShotHint').textContent = g.dataset.info;
+      };
+    });
+  }
+
+  let mergedGreenFilter = 'all';
+  let mergedGreenZoom = 1;
+  let mergedGreenPar = 'all';
+  const PAR_COLORS = { 3: '#2563eb', 4: '#16a34a', 5: '#9333ea' };
+
+  function renderMergedGreenSvg(svgEl, holes) {
+    const cup = { x: 160, y: 160 };
+    const unit = meta.unit === 'yd' ? 'ft' : 'm';
+    const vbMap = {
+      1: '0 0 320 320',
+      2: '80 80 160 160',
+      3.5: '114 114 92 92'
+    };
+    svgEl.setAttribute('viewBox', vbMap[mergedGreenZoom] || '0 0 320 320');
+    const rDot = mergedGreenZoom >= 3 ? 4.8 : (mergedGreenZoom >= 2 ? 6.5 : 9);
+    const fSize = mergedGreenZoom >= 3 ? 4.8 : (mergedGreenZoom >= 2 ? 6.5 : 8.5);
+    const sWidth = mergedGreenZoom >= 3 ? 1.0 : 1.6;
+
+    let html = `
+      <rect x="0" y="0" width="320" height="320" fill="#1b4d27"/>
+      <circle cx="160" cy="160" r="146" fill="#59b35c" stroke="#9be39e" stroke-width="2"/>
+      <circle cx="${cup.x}" cy="${cup.y}" r="18" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.9" stroke-dasharray="3 3"/>
+      <circle cx="${cup.x}" cy="${cup.y}" r="45" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="0.9" stroke-dasharray="3 3"/>
+      <circle cx="${cup.x}" cy="${cup.y}" r="90" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="0.9" stroke-dasharray="3 3"/>
+      <circle cx="${cup.x}" cy="${cup.y}" r="135" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.9" stroke-dasharray="3 3"/>
+      <text x="${cup.x + 19}" y="${cup.y + 3}" font-size="${mergedGreenZoom >= 3 ? 5.2 : 8.5}" font-weight="700" fill="rgba(255,255,255,0.85)">2${unit}</text>
+      <text x="${cup.x + 47}" y="${cup.y + 3}" font-size="${mergedGreenZoom >= 2 ? 6.5 : 8.5}" font-weight="700" fill="rgba(255,255,255,0.85)">5${unit}</text>
+      <text x="${cup.x + 92}" y="${cup.y + 3}" font-size="8.5" font-weight="700" fill="rgba(255,255,255,0.85)">10${unit}</text>
+      <text x="${cup.x}" y="${cup.y + 145}" text-anchor="middle" font-size="8.5" font-weight="700" fill="rgba(255,255,255,0.85)">15${unit}</text>
+      <circle cx="${cup.x}" cy="${cup.y}" r="${mergedGreenZoom >= 3 ? 3.2 : 5.5}" fill="#18221a" stroke="#fff" stroke-width="1.2"/>
+      <line x1="${cup.x}" y1="${cup.y}" x2="${cup.x}" y2="${cup.y - (mergedGreenZoom >= 3 ? 9 : 16)}" stroke="#fff" stroke-width="1.4"/>
+      <polygon points="${cup.x},${cup.y - (mergedGreenZoom >= 3 ? 9 : 16)} ${cup.x + (mergedGreenZoom >= 3 ? 6 : 11)},${cup.y - (mergedGreenZoom >= 3 ? 6.5 : 12)} ${cup.x},${cup.y - (mergedGreenZoom >= 3 ? 4 : 8)}" fill="#ef4444"/>
+    `;
+
+    holes.forEach(({ h, hd }) => {
+      if (!hd.putts.length) return;
+      if (mergedGreenPar !== 'all' && hd.par !== Number(mergedGreenPar)) return;
+      if (mergedGreenFilter === 'one' && hd.putts.length !== 1) return;
+      if (mergedGreenFilter === 'two' && hd.putts.length !== 2) return;
+      if (mergedGreenFilter === 'threeplus' && hd.putts.length < 3) return;
+      const parColor = PAR_COLORS[hd.par] || '#16a34a';
+      const isOnePutt = hd.putts.length === 1;
+      if (isOnePutt) {
+        const p = hd.putts[0];
+        html += `<line x1="${p.x}" y1="${p.y}" x2="${cup.x}" y2="${cup.y}" stroke="#fbbf24" stroke-opacity="0.9" stroke-width="${mergedGreenZoom >= 3 ? 1.1 : 1.8}" stroke-dasharray="3 2"/>`;
+      } else if (mergedGreenFilter !== 'first' && hd.putts.length > 1) {
+        for (let i = 0; i < hd.putts.length - 1; i++) {
+          const a = hd.putts[i], b = hd.putts[i + 1];
+          html += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="rgba(255,255,255,0.5)" stroke-width="${mergedGreenZoom >= 3 ? 0.9 : 1.4}" stroke-dasharray="3 2"/>`;
+        }
+      }
+      hd.putts.forEach((p, idx) => {
+        if (mergedGreenFilter === 'first' && idx !== 0) return;
+        const strokeCol = isOnePutt ? '#fbbf24' : (idx === 0 ? '#ffffff' : '#fb923c');
+        const pxDist = Math.hypot(p.x - cup.x, p.y - cup.y);
+        const est = (pxDist / 9).toFixed(1);
+        const tag = isOnePutt ? '원펏(★1)' : `P${idx + 1} (총 ${hd.putts.length}퍼트)`;
+        html += `
+          <g class="merged-putt" data-info="${h}H (Par ${hd.par}) · ${tag} · 약 ${est}${unit}" style="cursor:pointer">
+            <circle cx="${p.x}" cy="${p.y}" r="${rDot}" fill="${parColor}" stroke="${strokeCol}" stroke-width="${isOnePutt ? sWidth + 0.6 : sWidth}"/>
+            <text x="${p.x}" y="${p.y + fSize * 0.35}" text-anchor="middle" font-size="${fSize}" font-weight="800" fill="${isOnePutt ? '#fef08a' : '#fff'}">${h}</text>
+          </g>
+        `;
+      });
+    });
+
+    svgEl.innerHTML = html;
+    svgEl.querySelectorAll('.merged-putt').forEach(g => {
+      g.onclick = () => {
+        document.getElementById('mergedPuttHint').textContent = g.dataset.info;
+      };
+    });
+  }
+
+  function renderSummaryView() {
+    let totalScore = 0, totalPar = 0, totalPutts = 0, totalPenalty = 0, played = 0;
+    const zoneCounts = { fairway: 0, green: 0, rough: 0, bunker: 0, penalty: 0 };
+    const holes = [];
+
+    for (let h = 1; h <= 18; h++) {
+      const hd = loadHole(h);
+      const st = calcStats(hd);
+      holes.push({ h, hd, st });
+      if (st.score > 0) {
+        played++;
+        totalScore += st.score;
+        totalPar += hd.par;
+      }
+      totalPutts += st.putts;
+      totalPenalty += st.penalty;
+      hd.shots.forEach(s => { if (zoneCounts[s.zone] !== undefined) zoneCounts[s.zone]++; });
+    }
+
+    const diff = totalScore - totalPar;
+    const diffStr = played === 0 ? '-' : (diff === 0 ? 'Even' : (diff > 0 ? `+${diff}` : `${diff}`));
+
+    document.getElementById('summaryKpis').innerHTML = `
+      <div class="kpi">
+        <div class="kpi-label">총 스코어</div>
+        <div class="kpi-val num">${totalScore || '-'}</div>
+        <div class="kpi-sub">${played}/18홀 기준 (${diffStr})</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">총 퍼팅</div>
+        <div class="kpi-val num">${totalPutts}</div>
+        <div class="kpi-sub">${played ? (totalPutts / played).toFixed(1) : '0.0'} / 홀</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">총 패널티</div>
+        <div class="kpi-val num" style="color:var(--penalty)">${totalPenalty}</div>
+        <div class="kpi-sub">벌타 합계</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">총 기록 샷</div>
+        <div class="kpi-val num">${Object.values(zoneCounts).reduce((a,b)=>a+b, 0) + totalPutts}</div>
+        <div class="kpi-sub">코스 + 퍼팅</div>
+      </div>
+    `;
+
+    // Zone distribution
+    const totalCourse = Object.values(zoneCounts).reduce((a, b) => a + b, 0);
+    document.getElementById('accuracyHint').textContent = `코스 샷 ${totalCourse}개 기준`;
+    document.getElementById('zoneDistBars').innerHTML = ZONES.map(z => {
+      const cnt = zoneCounts[z];
+      const pct = totalCourse ? Math.round((cnt / totalCourse) * 100) : 0;
+      return `
+        <div class="dist-chip">
+          <strong class="num" style="color:${ZONE_META[z].color}">${cnt}</strong>
+          <span>${ZONE_META[z].label} ${pct}%</span>
+        </div>
+      `;
+    }).join('');
+
+    // Scorecard table (OUT 1-9, IN 10-18)
+    const buildNine = (slice, title) => {
+      const sumPar = slice.reduce((a, x) => a + x.hd.par, 0);
+      const sumSc = slice.reduce((a, x) => a + x.st.score, 0);
+      const sumPt = slice.reduce((a, x) => a + x.st.putts, 0);
+      const sumPn = slice.reduce((a, x) => a + x.st.penalty, 0);
+      return `
+        <table class="sc-table" style="margin-bottom:8px;">
+          <thead>
+            <tr>
+              <th>${title}</th>
+              ${slice.map(x => `<th class="num">${x.h}H</th>`).join('')}
+              <th>합계</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Par</th>
+              ${slice.map(x => `<td class="num"><span class="par-tag p${x.hd.par}">${x.hd.par}</span></td>`).join('')}
+              <td class="sc-tot num">${sumPar}</td>
+            </tr>
+            <tr>
+              <th>스코어</th>
+              ${slice.map(x => {
+                const sc = x.st.score;
+                let clr = '';
+                if (sc > 0) {
+                  if (sc < x.hd.par) clr = 'color:var(--birdie)';
+                  else if (sc === x.hd.par + 1) clr = 'color:var(--bogey)';
+                  else if (sc >= x.hd.par + 2) clr = 'color:var(--double)';
+                }
+                return `<td class="hole-link num" data-go-hole="${x.h}" style="${clr}">${sc || '-'}</td>`;
+              }).join('')}
+              <td class="sc-tot num">${sumSc || '-'}</td>
+            </tr>
+            <tr>
+              <th>퍼팅</th>
+              ${slice.map(x => `<td class="num">${x.st.score > 0 || x.st.putts > 0 ? x.st.putts : '-'}</td>`).join('')}
+              <td class="sc-tot num">${sumPt}</td>
+            </tr>
+            <tr>
+              <th>패널티</th>
+              ${slice.map(x => `<td class="num" style="${x.st.penalty>0?'color:var(--penalty);font-weight:700':''}">${x.st.penalty || '-'}</td>`).join('')}
+              <td class="sc-tot num">${sumPn}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    };
+
+    const wrap = document.getElementById('scorecardWrap');
+    wrap.innerHTML = buildNine(holes.slice(0, 9), 'OUT') + buildNine(holes.slice(9, 18), 'IN');
+    wrap.querySelectorAll('[data-go-hole]').forEach(td => {
+      td.onclick = () => {
+        currentHole = Number(td.dataset.goHole);
+        sessionStorage.setItem('golf_tab_hole', String(currentHole));
+        switchTab('hole');
+      };
+    });
+
+    // Merged 1~18H shot map & green map
+    renderMergedCourseSvg(document.getElementById('mergedCourseSvg'), holes);
+    renderMergedGreenSvg(document.getElementById('mergedGreenSvg'), holes);
+
+    // Mini 18-hole shot map gallery
+    const grid = document.getElementById('miniGrid');
+    grid.innerHTML = '';
+    holes.forEach(({ h, hd, st }) => {
+      const div = document.createElement('div');
+      div.className = 'mini-hole';
+      div.style.borderTop = `3px solid ${PAR_COLORS[hd.par] || 'var(--par4)'}`;
+      div.innerHTML = `
+        <div class="mini-hole-head num">
+          <span>${h}H <span class="par-tag p${hd.par}" style="padding:1px 5px;font-size:10px;">P${hd.par}</span></span>
+          <span>${st.score > 0 ? `${st.score}타` : '-'}</span>
+        </div>
+        <svg viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+      `;
+      renderCourseSvg(div.querySelector('svg'), hd, true);
+      div.onclick = () => {
+        currentHole = h;
+        sessionStorage.setItem('golf_tab_hole', String(h));
+        switchTab('hole');
+      };
+      grid.appendChild(div);
+    });
+
+    updateRoundStatus();
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    sessionStorage.setItem('golf_tab_view', tab);
+    document.getElementById('holeView').classList.toggle('hidden', tab !== 'hole');
+    document.getElementById('summaryView').classList.toggle('hidden', tab !== 'summary');
+    document.getElementById('compareView').classList.toggle('hidden', tab !== 'compare');
+    document.getElementById('tabHole').classList.toggle('active', tab === 'hole');
+    document.getElementById('tabSummary').classList.toggle('active', tab === 'summary');
+    document.getElementById('tabCompare').classList.toggle('active', tab === 'compare');
+    if (tab === 'hole') renderHoleView();
+    else if (tab === 'summary') renderSummaryView();
+    else renderCompareView();
+  }
+
+  document.querySelectorAll('#mergedFilterSeg button').forEach(btn => {
+    btn.onclick = () => {
+      mergedFilter = btn.dataset.mfilter;
+      document.querySelectorAll('#mergedFilterSeg button').forEach(b => b.classList.toggle('active', b === btn));
+      renderSummaryView();
+    };
+  });
+
+  document.querySelectorAll('#mergedCourseParSeg button').forEach(btn => {
+    btn.onclick = () => {
+      mergedCoursePar = btn.dataset.mpar;
+      document.querySelectorAll('#mergedCourseParSeg button').forEach(b => b.classList.toggle('active', b === btn));
+      renderSummaryView();
+    };
+  });
+
+  document.querySelectorAll('#mergedColorSeg button').forEach(btn => {
+    btn.onclick = () => {
+      mergedCourseColor = btn.dataset.mcolor;
+      document.querySelectorAll('#mergedColorSeg button').forEach(b => b.classList.toggle('active', b === btn));
+      renderSummaryView();
+    };
+  });
+
+  document.querySelectorAll('#mergedGreenFilterSeg button').forEach(btn => {
+    btn.onclick = () => {
+      mergedGreenFilter = btn.dataset.gfilter;
+      document.querySelectorAll('#mergedGreenFilterSeg button').forEach(b => b.classList.toggle('active', b === btn));
+      renderSummaryView();
+    };
+  });
+
+  document.querySelectorAll('#mergedGreenZoomSeg button').forEach(btn => {
+    btn.onclick = () => {
+      mergedGreenZoom = Number(btn.dataset.gzoom);
+      document.querySelectorAll('#mergedGreenZoomSeg button').forEach(b => b.classList.toggle('active', b === btn));
+      renderSummaryView();
+    };
+  });
+
+  document.querySelectorAll('#mergedGreenParSeg button').forEach(btn => {
+    btn.onclick = () => {
+      mergedGreenPar = btn.dataset.gpar;
+      document.querySelectorAll('#mergedGreenParSeg button').forEach(b => b.classList.toggle('active', b === btn));
+      renderSummaryView();
+    };
+  });
+
+  // Tap handlers for SVGs
+  function svgCoords(svg, evt) {
+    const rect = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
+    const x = Math.round(((evt.clientX - rect.left) / rect.width) * vb.width);
+    const y = Math.round(((evt.clientY - rect.top) / rect.height) * vb.height);
+    return { x, y };
+  }
+
+  document.getElementById('courseSvg').addEventListener('click', (evt) => {
+    const { x, y } = svgCoords(evt.currentTarget, evt);
+    const zone = detectZone(x, y);
+    const d = loadHole(currentHole);
+    d.shots.push({ x, y, zone });
+    saveHole(currentHole, d);
+    renderHoleView();
+  });
+
+  document.getElementById('greenSvg').addEventListener('click', (evt) => {
+    const { x, y } = svgCoords(evt.currentTarget, evt);
+    const d = loadHole(currentHole);
+    d.putts.push({ x, y });
+    saveHole(currentHole, d);
+    renderHoleView();
+  });
+
+  document.getElementById('addPuttQuick').onclick = () => {
+    const d = loadHole(currentHole);
+    const n = d.putts.length;
+    const offsets = [[160, 225], [148, 185], [160, 168], [160, 160]];
+    const [x, y] = offsets[Math.min(n, offsets.length - 1)];
+    d.putts.push({ x, y });
+    saveHole(currentHole, d);
+    renderHoleView();
+  };
+
+  document.getElementById('undoCourseBtn').onclick = () => {
+    const d = loadHole(currentHole);
+    d.shots.pop();
+    saveHole(currentHole, d);
+    renderHoleView();
+  };
+
+  document.getElementById('undoPuttBtn').onclick = () => {
+    const d = loadHole(currentHole);
+    d.putts.pop();
+    saveHole(currentHole, d);
+    renderHoleView();
+  };
+
+  document.getElementById('clearHoleBtn').onclick = () => {
+    const d = loadHole(currentHole);
+    d.shots = [];
+    d.putts = [];
+    d.manualScore = null;
+    d.manualPutts = null;
+    d.manualPenalty = null;
+    saveHole(currentHole, d);
+    renderHoleView();
+  };
+
+  document.querySelectorAll('#parPills .par-pill').forEach(btn => {
+    btn.onclick = () => {
+      const d = loadHole(currentHole);
+      d.par = Number(btn.dataset.par);
+      saveHole(currentHole, d);
+      renderHoleView();
+    };
+  });
+
+  document.getElementById('prevHole').onclick = () => {
+    if (currentHole > 1) {
+      currentHole--;
+      sessionStorage.setItem('golf_tab_hole', String(currentHole));
+      renderHoleView();
+    }
+  };
+  document.getElementById('nextHole').onclick = () => {
+    if (currentHole < 18) {
+      currentHole++;
+      sessionStorage.setItem('golf_tab_hole', String(currentHole));
+      renderHoleView();
+    }
+  };
+
+  document.getElementById('unitToggle').onclick = () => {
+    meta.unit = meta.unit === 'm' ? 'yd' : 'm';
+    saveMeta(meta);
+    document.getElementById('unitToggle').textContent = meta.unit;
+    document.querySelectorAll('.unit-label').forEach(el => el.textContent = meta.unit);
+    if (currentTab === 'hole') renderHoleView();
+    else if (currentTab === 'summary') renderSummaryView();
+    else renderCompareView();
+  };
+
+  document.getElementById('tabHole').onclick = () => switchTab('hole');
+  document.getElementById('tabSummary').onclick = () => switchTab('summary');
+  document.getElementById('tabCompare').onclick = () => switchTab('compare');
+
+  // --- Save & Compare Rounds ---
+  function loadRoundsIndex() {
+    try {
+      const raw = localStorage.getItem('golf_rounds_index');
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch {}
+    return [];
+  }
+
+  function saveRoundsIndex(arr) {
+    localStorage.setItem('golf_rounds_index', JSON.stringify(arr));
+  }
+
+  function buildCurrentRoundSnapshot(dateStr, courseName) {
+    const holes = {};
+    let totalScore = 0, totalPar = 0, totalPutts = 0, totalPenalty = 0, played = 0, onePutts = 0;
+    let fwHits = 0, fwOpps = 0, girHits = 0;
+    const zoneCounts = { fairway: 0, green: 0, rough: 0, bunker: 0, penalty: 0 };
+
+    for (let h = 1; h <= 18; h++) {
+      const hd = loadHole(h);
+      holes[h] = hd;
+      const st = calcStats(hd);
+      if (st.score > 0) {
+        played++;
+        totalScore += st.score;
+        totalPar += hd.par;
+        if (st.putts === 1) onePutts++;
+        if (hd.par >= 4 && hd.shots.length > 0) {
+          fwOpps++;
+          if (hd.shots[0].zone === 'fairway') fwHits++;
+        }
+        const gIdx = hd.shots.findIndex(s => s.zone === 'green');
+        const strokesToGreen = gIdx >= 0 ? (gIdx + 1 + st.penalty) : 99;
+        if (strokesToGreen <= (hd.par - 2)) girHits++;
+      }
+      totalPutts += st.putts;
+      totalPenalty += st.penalty;
+      hd.shots.forEach(s => { if (zoneCounts[s.zone] !== undefined) zoneCounts[s.zone]++; });
+    }
+
+    return {
+      id: 'r_' + Date.now(),
+      date: dateStr,
+      course: courseName || '이름 없는 라운드',
+      played,
+      score: totalScore,
+      par: totalPar,
+      putts: totalPutts,
+      onePutts,
+      penalty: totalPenalty,
+      fwPct: fwOpps ? Math.round((fwHits / fwOpps) * 100) : 0,
+      girPct: played ? Math.round((girHits / played) * 100) : 0,
+      zoneCounts,
+      holes
+    };
+  }
+
+  const saveFormEl = document.getElementById('saveRoundForm');
+  document.getElementById('openSaveRoundBtn').onclick = () => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    document.getElementById('saveRoundDate').value = `${yyyy}-${mm}-${dd}`;
+    saveFormEl.classList.remove('hidden');
+    document.getElementById('saveRoundCourse').focus();
+  };
+  document.getElementById('cancelSaveRoundBtn').onclick = () => {
+    saveFormEl.classList.add('hidden');
+  };
+  document.getElementById('confirmSaveRoundBtn').onclick = () => {
+    const dateVal = document.getElementById('saveRoundDate').value || new Date().toISOString().slice(0, 10);
+    const courseVal = document.getElementById('saveRoundCourse').value.trim() || '라운드 기록';
+    const snap = buildCurrentRoundSnapshot(dateVal, courseVal);
+    const { holes, ...metaItem } = snap;
+    localStorage.setItem(`golf_round_${snap.id}`, JSON.stringify(holes));
+    const idx = loadRoundsIndex();
+    idx.unshift(metaItem);
+    saveRoundsIndex(idx);
+    document.getElementById('saveRoundCourse').value = '';
+    saveFormEl.classList.add('hidden');
+    switchTab('compare');
+  };
+
+  function getRoundHolesArray(roundId) {
+    if (roundId === '__current__') {
+      const arr = [];
+      for (let h = 1; h <= 18; h++) arr.push({ h, hd: loadHole(h) });
+      return arr;
+    }
+    try {
+      const raw = localStorage.getItem(`golf_round_${roundId}`);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        const arr = [];
+        for (let h = 1; h <= 18; h++) {
+          const d = obj[h] || { par: DEFAULT_PARS[h - 1], shots: [], putts: [], manualScore: null, manualPutts: null, manualPenalty: null };
+          arr.push({ h, hd: d });
+        }
+        return arr;
+      }
+    } catch {}
+    return [];
+  }
+
+  function renderCompareView() {
+    const list = loadRoundsIndex();
+    document.getElementById('savedRoundCount').textContent = `${list.length}개 저장됨`;
+    const listEl = document.getElementById('savedRoundsList');
+    listEl.textContent = '';
+
+    if (list.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'hint';
+      empty.style.padding = '8px 0';
+      empty.textContent = '아직 저장된 라운드가 없어요. [전체 18홀] 탭에서 "이 라운드 저장"을 눌러 기록을 남겨 보세요!';
+      listEl.appendChild(empty);
+    } else {
+      list.forEach((r) => {
+        const row = document.createElement('div');
+        row.className = 'round-item';
+
+        const info = document.createElement('div');
+        info.className = 'round-item-info';
+
+        const title = document.createElement('div');
+        title.className = 'round-item-title';
+        const diff = r.score - r.par;
+        const diffStr = r.played === 0 ? '-' : (diff === 0 ? 'E' : (diff > 0 ? `+${diff}` : `${diff}`));
+        title.textContent = `${r.date} · ${r.course} (${r.score || '-'}타 / ${diffStr})`;
+
+        const sub = document.createElement('div');
+        sub.className = 'round-item-sub';
+        sub.textContent = `${r.played}/18홀 · 퍼팅 ${r.putts}(원펏 ${r.onePutts || 0}) · 페어웨이 ${r.fwPct}% · GIR ${r.girPct}% · 벌타 ${r.penalty}`;
+
+        info.appendChild(title);
+        info.appendChild(sub);
+
+        const acts = document.createElement('div');
+        acts.className = 'round-item-actions';
+
+        const loadBtn = document.createElement('button');
+        loadBtn.className = 'btn';
+        loadBtn.textContent = '현재 18홀로 불러오기';
+        loadBtn.onclick = () => {
+          if (loadBtn.dataset.armed !== '1') {
+            loadBtn.dataset.armed = '1';
+            loadBtn.textContent = '덮어쓰기 확인';
+            setTimeout(() => { loadBtn.dataset.armed = '0'; loadBtn.textContent = '현재 18홀로 불러오기'; }, 3000);
+            return;
+          }
+          const arr = getRoundHolesArray(r.id);
+          arr.forEach(({ h, hd }) => saveHole(h, hd));
+          switchTab('summary');
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'btn danger';
+        delBtn.textContent = '삭제';
+        delBtn.onclick = () => {
+          if (delBtn.dataset.armed !== '1') {
+            delBtn.dataset.armed = '1';
+            delBtn.textContent = '삭제 확인';
+            setTimeout(() => { delBtn.dataset.armed = '0'; delBtn.textContent = '삭제'; }, 3000);
+            return;
+          }
+          localStorage.removeItem(`golf_round_${r.id}`);
+          saveRoundsIndex(loadRoundsIndex().filter(x => x.id !== r.id));
+          renderCompareView();
+        };
+
+        acts.appendChild(loadBtn);
+        acts.appendChild(delBtn);
+        row.appendChild(info);
+        row.appendChild(acts);
+        listEl.appendChild(row);
+      });
+    }
+
+    // Compare A vs B
+    const curSnap = buildCurrentRoundSnapshot('진행 중', '현재 라운드');
+    const options = [{ ...curSnap, id: '__current__', label: `현재 라운드 (${curSnap.score || '-'}타)` }]
+      .concat(list.map(r => ({ ...r, label: `${r.date} ${r.course} (${r.score || '-'}타)` })));
+
+    const selA = document.getElementById('compareSelectA');
+    const selB = document.getElementById('compareSelectB');
+    const prevA = selA.value;
+    const prevB = selB.value;
+    selA.textContent = '';
+    selB.textContent = '';
+
+    options.forEach(opt => {
+      const o1 = document.createElement('option');
+      o1.value = opt.id;
+      o1.textContent = opt.label;
+      selA.appendChild(o1);
+      const o2 = document.createElement('option');
+      o2.value = opt.id;
+      o2.textContent = opt.label;
+      selB.appendChild(o2);
+    });
+
+    selA.value = options.some(o => o.id === prevA) ? prevA : options[0].id;
+    selB.value = options.some(o => o.id === prevB) ? prevB : (options[1] ? options[1].id : options[0].id);
+
+    const drawComparison = () => {
+      const a = options.find(o => o.id === selA.value) || options[0];
+      const b = options.find(o => o.id === selB.value) || options[0];
+      const fmtDiff = (va, vb, lowerBetter = true, unit = '') => {
+        const d = va - vb;
+        if (d === 0) return '0' + unit;
+        const sign = d > 0 ? `+${d}` : `${d}`;
+        const good = lowerBetter ? d < 0 : d > 0;
+        return `<span style="color:${good ? 'var(--birdie)' : 'var(--double)'};font-weight:800">${sign}${unit}</span>`;
+      };
+
+      const rows = [
+        ['총 스코어', `${a.score || '-'}타`, `${b.score || '-'}타`, fmtDiff(a.score, b.score, true, '타')],
+        ['총 퍼팅', `${a.putts}회`, `${b.putts}회`, fmtDiff(a.putts, b.putts, true, '회')],
+        ['원펏', `${a.onePutts || 0}홀`, `${b.onePutts || 0}홀`, fmtDiff(a.onePutts || 0, b.onePutts || 0, false, '홀')],
+        ['페어웨이', `${a.fwPct}%`, `${b.fwPct}%`, fmtDiff(a.fwPct, b.fwPct, false, '%')],
+        ['그린적중(GIR)', `${a.girPct}%`, `${b.girPct}%`, fmtDiff(a.girPct, b.girPct, false, '%')],
+        ['패널티', `${a.penalty}개`, `${b.penalty}개`, fmtDiff(a.penalty, b.penalty, true, '개')]
+      ];
+
+      const wrap = document.getElementById('compareTableWrap');
+      wrap.innerHTML = `
+        <table class="sc-table" style="min-width:0;">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th id="cmpHeadA"></th>
+              <th id="cmpHeadB"></th>
+              <th>A - B</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `<tr><th>${r[0]}</th><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+      wrap.querySelector('#cmpHeadA').textContent = a.course;
+      wrap.querySelector('#cmpHeadB').textContent = b.course;
+
+      // Dual course shot maps
+      const dual = document.getElementById('compareDualMaps');
+      dual.innerHTML = `
+        <div class="map-box">
+          <div style="text-align:center;color:#fff;font-size:11px;font-weight:800;padding:4px 0;" id="dualTitleA"></div>
+          <svg id="dualSvgA" viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="map-box">
+          <div style="text-align:center;color:#fff;font-size:11px;font-weight:800;padding:4px 0;" id="dualTitleB"></div>
+          <svg id="dualSvgB" viewBox="0 0 360 540" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      `;
+      dual.querySelector('#dualTitleA').textContent = `${a.date} · ${a.course}`;
+      dual.querySelector('#dualTitleB').textContent = `${b.date} · ${b.course}`;
+      renderMergedCourseSvg(dual.querySelector('#dualSvgA'), getRoundHolesArray(a.id));
+      renderMergedCourseSvg(dual.querySelector('#dualSvgB'), getRoundHolesArray(b.id));
+    };
+
+    selA.onchange = drawComparison;
+    selB.onchange = drawComparison;
+    drawComparison();
+  }
+
+  document.getElementById('exportBackupBtn').onclick = () => {
+    const idx = loadRoundsIndex();
+    const rounds = {};
+    idx.forEach(r => {
+      try { rounds[r.id] = JSON.parse(localStorage.getItem(`golf_round_${r.id}`) || '{}'); } catch {}
+    });
+    const current = {};
+    for (let h = 1; h <= 18; h++) current[h] = loadHole(h);
+    const blob = new Blob([JSON.stringify({ index: idx, rounds, current }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `golf-shot-note-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    document.getElementById('backupStatus').textContent = '백업 파일을 저장했어요.';
+  };
+
+  document.getElementById('importBackupInput').onchange = (evt) => {
+    const file = evt.target.files && evt.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || '{}'));
+        if (Array.isArray(parsed.index)) {
+          saveRoundsIndex(parsed.index);
+          if (parsed.rounds) {
+            Object.entries(parsed.rounds).forEach(([id, data]) => {
+              localStorage.setItem(`golf_round_${id}`, JSON.stringify(data));
+            });
+          }
+        }
+        if (parsed.current) {
+          for (let h = 1; h <= 18; h++) {
+            if (parsed.current[h]) saveHole(h, parsed.current[h]);
+          }
+        }
+        document.getElementById('backupStatus').textContent = '백업을 불러왔어요!';
+        renderCompareView();
+      } catch {
+        document.getElementById('backupStatus').textContent = '올바른 백업 파일이 아니에요.';
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  // Inline 2-step reset for new round (top & bottom)
+  function setupResetControl(wrapId, btnId, labelText) {
+    const wrap = document.getElementById(wrapId);
+    if (!wrap) return;
+    const bind = () => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.onclick = () => {
+        wrap.innerHTML = `
+          <span class="confirm-inline">
+            <span>전체 18홀 기록을 모두 초기화할까요?</span>
+            <button class="btn danger" data-yes>초기화</button>
+            <button class="btn" data-no>취소</button>
+          </span>
+        `;
+        wrap.querySelector('[data-yes]').onclick = () => {
+          for (let h = 1; h <= 18; h++) localStorage.removeItem(`golf_hole_${h}`);
+          wrap.innerHTML = `<button class="btn danger" id="${btnId}">${labelText}</button>`;
+          bind();
+          renderSummaryView();
+        };
+        wrap.querySelector('[data-no]').onclick = () => {
+          wrap.innerHTML = `<button class="btn danger" id="${btnId}">${labelText}</button>`;
+          bind();
+        };
+      };
+    };
+    bind();
+  }
+  setupResetControl('topResetWrap', 'topResetRoundBtn', '전체 샷 초기화');
+  setupResetControl('resetWrap', 'resetRoundBtn', '새 라운드 시작');
+
+  // Init
+  document.getElementById('unitToggle').textContent = meta.unit;
+  document.querySelectorAll('.unit-label').forEach(el => el.textContent = meta.unit);
+  switchTab(currentTab);
+})();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
