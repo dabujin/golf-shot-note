@@ -1117,18 +1117,20 @@
 
   function calcStats(hd) {
     const autoPenalty = hd.shots.filter(s => s.zone === 'penalty').length;
+    const nonPenaltyShots = hd.shots.filter(s => s.zone !== 'penalty').length;
     const autoPutts = hd.putts.length;
-    const autoScore = hd.shots.length + autoPutts + autoPenalty;
+    const autoScore = nonPenaltyShots + autoPutts + autoPenalty;
 
     const penalty = hd.manualPenalty !== null ? hd.manualPenalty : autoPenalty;
     const putts = hd.manualPutts !== null ? hd.manualPutts : autoPutts;
     const score = hd.manualScore !== null
       ? hd.manualScore
-      : (hd.shots.length + putts + penalty);
+      : (nonPenaltyShots + putts + penalty);
 
     return {
       score, putts, penalty,
       autoScore, autoPutts, autoPenalty,
+      nonPenaltyShots,
       isManualScore: hd.manualScore !== null,
       isManualPutts: hd.manualPutts !== null,
       isManualPenalty: hd.manualPenalty !== null
@@ -1383,10 +1385,11 @@
 
     // Combined shot list
     const listEl = document.getElementById('shotList');
-    const totalShown = hd.shots.length + hd.putts.length;
+    const nonPenaltyCount = st.nonPenaltyShots;
+    const totalShown = nonPenaltyCount + hd.putts.length;
     document.getElementById('shotCountBadge').textContent = `${totalShown}샷`;
 
-    if (totalShown === 0) {
+    if (hd.shots.length === 0 && hd.putts.length === 0) {
       listEl.innerHTML = `<div class="hint" style="padding:10px 4px;">아직 기록된 샷이 없습니다. 코스 맵이나 퍼팅 그린을 탭해 보세요.</div>`;
     } else {
       let rows = '';
@@ -1405,7 +1408,7 @@
         `;
       });
       hd.putts.forEach((p, i) => {
-        const seq = hd.shots.length + i + 1;
+        const seq = nonPenaltyCount + st.penalty + i + 1;
         rows += `
           <div class="shot-row">
             <div class="shot-left">
@@ -1683,8 +1686,8 @@
       </div>
       <div class="kpi">
         <div class="kpi-label">총 기록 샷</div>
-        <div class="kpi-val num">${Object.values(zoneCounts).reduce((a,b)=>a+b, 0) + totalPutts}</div>
-        <div class="kpi-sub">코스 + 퍼팅</div>
+        <div class="kpi-val num">${(zoneCounts.fairway + zoneCounts.green + zoneCounts.rough + zoneCounts.bunker) + totalPutts}</div>
+        <div class="kpi-sub">코스(패널티 제외) + 퍼팅</div>
       </div>
     `;
 
@@ -1989,7 +1992,8 @@
           if (hd.shots[0].zone === 'fairway') fwHits++;
         }
         const gIdx = hd.shots.findIndex(s => s.zone === 'green');
-        const strokesToGreen = gIdx >= 0 ? (gIdx + 1 + st.penalty) : 99;
+        const nonPenBeforeGreen = gIdx >= 0 ? hd.shots.slice(0, gIdx + 1).filter(s => s.zone !== 'penalty').length : 0;
+        const strokesToGreen = gIdx >= 0 ? (nonPenBeforeGreen + st.penalty) : 99;
         if (strokesToGreen <= (hd.par - 2)) girHits++;
       }
       totalPutts += st.putts;
