@@ -1153,39 +1153,71 @@
   const GREEN_RX = 29;
   const GREEN_RY = 21;
 
-  // Bunkers: the two fairway-side bunkers are long capsule (bar) bands that show "missed the
-  // course on that side" at any distance -- they run from ~45m (just below the green-side
-  // bunkers) past the 200m ring with the same width the whole way. Two small bunkers sit
-  // beside the reduced green.
-  // detectZone() reads this same array, so the hit test follows any change made here.
+  // Bunkers, shared by the hole map, the merged map, the dual round maps and the mini maps.
+  // (1) The two fairway-side bunkers are long, narrow capsule (bar) bands: 23px wide and
+  //     running without a gap from just past the green (y 118.5 = 50m) down to the 250m ring
+  //     (y 328.5), so a miss on that side reads at any distance.
+  // (2) Thin sand arcs wrap the reduced green: 11px wide, 5px clear of the green, around the
+  //     left, the back and the right, with the fairway approach (~100deg at the bottom) open.
+  // detectZone() reads these same arrays and reuses arcPolygon(), so the tap test always
+  // matches what bunkerMarkup() draws.
   const BUNKERS = [
-    { shape: 'capsule', cx: 98,  cy: 198, hw: 16, hh: 84 },            // Left sideline: ~46m -> ~206m
-    { shape: 'capsule', cx: 262, cy: 198, hw: 16, hh: 84 },            // Right sideline: ~46m -> ~206m
-    { shape: 'ellipse', cx: 140, cy: 92,  rx: 14, ry: 17, rot: -30 },  // Left green-side bunker
-    { shape: 'ellipse', cx: 220, cy: 90,  rx: 14, ry: 17, rot: 30 }    // Right green-side bunker
+    { shape: 'capsule', cx: 98,  cy: 223.5, hw: 11.5, hh: 105 },   // Left sideline: 50m -> 250m
+    { shape: 'capsule', cx: 262, cy: 223.5, hw: 11.5, hh: 105 }    // Right sideline: 50m -> 250m
   ];
+
+  // Angles: 0deg = right, 90deg = bottom, 180deg = left, 270deg = top (SVG y runs downward).
+  const GREEN_RING = {
+    cx: PIN.x, cy: PIN.y,
+    rxi: GREEN_RX + 5,  ryi: GREEN_RY + 5,    // inner edge, 5px clear of the green
+    rxo: GREEN_RX + 16, ryo: GREEN_RY + 16    // outer edge, so the sand band is 11px thick
+  };
+  const GREEN_ARC_BUNKERS = [
+    { shape: 'arc', a0: 140, a1: 204 },   // left of the green
+    { shape: 'arc', a0: 214, a1: 326 },   // behind the green
+    { shape: 'arc', a0: 336, a1: 400 }    // right of the green
+  ].map(a => ({ ...GREEN_RING, ...a }));
+
+  // One closed polygon per greenside arc: outer edge forward, inner edge back. Drawn as the
+  // sand shape and hit-tested as the same points, so the two can never drift apart.
+  function arcPolygon(b) {
+    const N = 28, out = [];
+    for (let i = 0; i <= N; i++) {
+      const t = ((b.a0 + (b.a1 - b.a0) * i / N) * Math.PI) / 180;
+      out.push([b.cx + b.rxo * Math.cos(t), b.cy + b.ryo * Math.sin(t)]);
+    }
+    for (let i = N; i >= 0; i--) {
+      const t = ((b.a0 + (b.a1 - b.a0) * i / N) * Math.PI) / 180;
+      out.push([b.cx + b.rxi * Math.cos(t), b.cy + b.ryi * Math.sin(t)]);
+    }
+    return out;
+  }
+  function pointInPolygon(pts, x, y) {
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
 
   // Sand shape + lip outline + label, shared by the hole map, the merged map and the mini maps
   function bunkerMarkup(mini) {
     const lip = mini ? 1.1 : 2.2;
-    return BUNKERS.map(b => {
-      if (b.shape === 'capsule') {
-        const w = b.hw * 2, h = b.hh * 2;
-        let out = `<rect x="${b.cx - b.hw}" y="${b.cy - b.hh}" width="${w}" height="${h}" rx="${b.hw}" fill="#f8e7b9" stroke="#a97a17" stroke-width="${lip}"/>`;
-        out += `<rect x="${b.cx - b.hw + 3.4}" y="${b.cy - b.hh + 3.4}" width="${w - 6.8}" height="${h - 6.8}" rx="${b.hw - 3.4}" fill="none" stroke="rgba(169,122,23,0.40)" stroke-width="${mini ? 0.7 : 1}"/>`;
-        if (!mini) {
-          out += `<text x="${b.cx}" y="${b.cy + 2.4}" text-anchor="middle" font-size="6.2" font-family="Barlow Condensed, Pretendard, sans-serif" font-weight="800" letter-spacing="0.2" fill="#7c5a11" stroke="#f8e7b9" stroke-width="1.5" paint-order="stroke">BUNKER</text>`;
-        }
-        return out;
-      }
-      const t = `rotate(${b.rot} ${b.cx} ${b.cy})`;
-      let out = `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" transform="${t}" fill="#f8e7b9" stroke="#a97a17" stroke-width="${lip}"/>`;
-      out += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx - 3.4}" ry="${b.ry - 3.4}" transform="${t}" fill="none" stroke="rgba(169,122,23,0.40)" stroke-width="${mini ? 0.7 : 1}"/>`;
+    let html = '';
+    for (const b of BUNKERS) {
+      const w = b.hw * 2, h = b.hh * 2;
+      html += `<rect x="${b.cx - b.hw}" y="${b.cy - b.hh}" width="${w}" height="${h}" rx="${b.hw}" fill="#f8e7b9" stroke="#a97a17" stroke-width="${lip}"/>`;
+      html += `<rect x="${b.cx - b.hw + 3.4}" y="${b.cy - b.hh + 3.4}" width="${w - 6.8}" height="${h - 6.8}" rx="${b.hw - 3.4}" fill="none" stroke="rgba(169,122,23,0.40)" stroke-width="${mini ? 0.7 : 1}"/>`;
       if (!mini) {
-        out += `<text x="${b.cx}" y="${b.cy + 2.4}" transform="${t}" text-anchor="middle" font-size="5.2" font-family="Barlow Condensed, Pretendard, sans-serif" font-weight="800" letter-spacing="0.2" fill="#7c5a11" stroke="#f8e7b9" stroke-width="1.5" paint-order="stroke">BUNKER</text>`;
+        html += `<text x="${b.cx}" y="${b.cy + 2.4}" text-anchor="middle" font-size="6.2" font-family="Barlow Condensed, Pretendard, sans-serif" font-weight="800" letter-spacing="0.2" fill="#7c5a11" stroke="#f8e7b9" stroke-width="1.5" paint-order="stroke">BUNKER</text>`;
       }
-      return out;
-    }).join('');
+    }
+    for (const b of GREEN_ARC_BUNKERS) {
+      const d = arcPolygon(b).map(p => `${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' L ');
+      html += `<path d="M ${d} Z" fill="#f8e7b9" stroke="#a97a17" stroke-width="${lip}" stroke-linejoin="round"/>`;
+    }
+    return html;
   }
 
   // State
@@ -1239,7 +1271,7 @@
     const gy = (y - PIN.y) / GREEN_RY;
     if (gx * gx + gy * gy <= 1) return 'green';
 
-    // 3. Bunkers (left/right sideline capsules & greenside ellipses)
+    // 3. Bunkers (left/right sideline capsules & the thin arcs wrapping the green)
     for (const b of BUNKERS) {
       if (b.shape === 'capsule') {
         // Point-in-capsule: straight part is a rectangle, the two ends are half circles
@@ -1260,6 +1292,9 @@
         const ry = dx * Math.sin(rad) + dy * Math.cos(rad);
         if ((rx * rx) / (b.rx * b.rx) + (ry * ry) / (b.ry * b.ry) <= 1) return 'bunker';
       }
+    }
+    for (const b of GREEN_ARC_BUNKERS) {
+      if (pointInPolygon(arcPolygon(b), x, y)) return 'bunker';
     }
 
     // 4. Fairway corridor (half-width tracks the drawn fairway edges)
@@ -1303,7 +1338,8 @@
   }
 
   function renderCourseSvg(svgEl, hd, mini = false) {
-    const unit = meta.unit;
+    // Distance labels on the course map are bare numbers (50 … 300): the rings themselves are
+    // always 50m apart, so a m/yd suffix would only label them with the wrong unit.
     const rings = [50, 100, 150, 200, 250, 300];
 
     let html = `
@@ -1351,7 +1387,7 @@
         if (ly < 438) {
           html += `
             <rect x="284" y="${ly - 9}" width="38" height="15" rx="4" fill="rgba(255,255,255,0.92)"/>
-            <text x="303" y="${ly + 2}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e4a34">${r}${unit}</text>
+            <text x="303" y="${ly + 2}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e4a34">${r}</text>
           `;
         }
       }
@@ -1704,7 +1740,7 @@
       if (ly < 438) {
         html += `
           <rect x="284" y="${ly - 9}" width="38" height="15" rx="4" fill="rgba(255,255,255,0.92)"/>
-          <text x="303" y="${ly + 2}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e4a34">${r}${unit}</text>
+          <text x="303" y="${ly + 2}" text-anchor="middle" font-size="10" font-weight="800" fill="#1e4a34">${r}</text>
         `;
       }
     });
