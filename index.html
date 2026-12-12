@@ -73,7 +73,7 @@
   .app {
     max-width: 1120px;
     margin: 0 auto;
-    padding: 10px 12px calc(24px + env(safe-area-inset-bottom));
+    padding: 8px 12px calc(20px + env(safe-area-inset-bottom));
   }
 
   /* Header */
@@ -81,18 +81,19 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
+    gap: 6px;
+    margin-bottom: 8px;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     min-width: 0;
   }
+  .brand > div:last-child { min-width: 0; overflow: hidden; }
   .brand-badge {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
     border-radius: 9px;
     background: linear-gradient(150deg, #23a05f, #167a45);
     color: #fff;
@@ -103,23 +104,29 @@
     flex-shrink: 0;
   }
   .brand-title {
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 800;
     letter-spacing: -0.02em;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .brand-sub {
-    font-size: 12px;
+    font-size: 10.5px;
     color: var(--text-muted);
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
   }
+
+  .topbar-actions .seg button { font-size: 11px; padding: 5px 7px; }
 
   .seg {
     display: inline-flex;
@@ -151,9 +158,9 @@
     background: var(--surface);
     color: var(--text);
     font-family: inherit;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    padding: 6px 9px;
+    padding: 5px 6px;
     border-radius: 9px;
     cursor: pointer;
   }
@@ -163,8 +170,8 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 8px 10px;
-    margin-bottom: 10px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
     box-shadow: var(--shadow);
   }
   .hole-strip-head {
@@ -198,6 +205,8 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
+    min-width: 0;
+    flex-wrap: nowrap;
   }
   .hole-title {
     font-size: 20px;
@@ -206,18 +215,21 @@
   }
   .par-pills {
     display: inline-flex;
-    gap: 4px;
+    gap: 3px;
+    flex-shrink: 0;
   }
   .par-pill {
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 700;
-    padding: 4px 8px;
+    padding: 3px 7px;
     border-radius: 999px;
     cursor: pointer;
+    white-space: nowrap;
   }
+  #holeDiffText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .par-pill.active {
     background: var(--accent);
     border-color: var(--accent);
@@ -262,7 +274,7 @@
   .hole-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 8px;
   }
   @media (min-width: 820px) {
     .hole-grid {
@@ -275,7 +287,7 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 12px;
+    padding: 10px;
     box-shadow: var(--shadow);
     min-width: 0;
   }
@@ -284,8 +296,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 8px;
+    gap: 6px;
+    margin-bottom: 6px;
   }
   .card-title {
     font-size: 14px;
@@ -303,12 +315,24 @@
   .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 11px;
+    gap: 7px;
+    margin-bottom: 6px;
+    font-size: 10.5px;
     font-weight: 700;
     color: var(--text-muted);
   }
+
+  /* Legend + colour toggle on one compact line */
+  .merged-legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 0 0 6px;
+  }
+  .merged-legend-row .legend { margin-bottom: 0; }
+  .seg-xs { padding: 1px; border-radius: 8px; }
+  .seg-xs button { font-size: 10px; padding: 3px 6px; border-radius: 7px; }
   .leg-item {
     display: inline-flex;
     align-items: center;
@@ -344,7 +368,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin-top: 8px;
+    margin-top: 5px;
     flex-wrap: wrap;
   }
   .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -355,7 +379,7 @@
     font-family: inherit;
     font-size: 12px;
     font-weight: 700;
-    padding: 7px 11px;
+    padding: 6px 10px;
     border-radius: 9px;
     cursor: pointer;
   }
@@ -375,7 +399,7 @@
   .right-stack {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
   }
 
@@ -444,8 +468,8 @@
   }
 
   .stats-card {
-    padding: 8px 10px;
-    margin-bottom: 10px;
+    padding: 7px 9px;
+    margin-bottom: 8px;
   }
   .stats-card .card-head {
     margin-bottom: 5px;
@@ -540,40 +564,58 @@
   /* Summary view */
   .summary-kpis {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  @media (min-width: 640px) {
-    .summary-kpis {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 6px;
   }
   .kpi {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 10px 12px;
+    border-radius: 12px;
+    padding: 7px 4px;
     box-shadow: var(--shadow);
+    text-align: center;
+    min-width: 0;
   }
-  .kpi-label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
-  .kpi-val { font-size: 24px; font-weight: 800; margin-top: 2px; }
-  .kpi-sub { font-size: 11px; color: var(--text-muted); }
+  .kpi-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kpi-val { font-size: 20px; font-weight: 800; margin-top: 1px; line-height: 1.12; }
+  .kpi-sub {
+    font-size: 9px;
+    color: var(--text-muted);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   .dist-bars {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-    margin-top: 8px;
+    gap: 4px;
+    margin-top: 6px;
   }
   .dist-chip {
     background: var(--surface-2);
-    border-radius: 10px;
-    padding: 8px 6px;
+    border-radius: 8px;
+    padding: 5px 2px;
     text-align: center;
+    min-width: 0;
   }
-  .dist-chip strong { display: block; font-size: 18px; }
-  .dist-chip span { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+  .dist-chip strong { display: block; font-size: 15px; line-height: 1.15; }
+  .dist-chip span {
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 700;
+    white-space: nowrap;
+    letter-spacing: -0.03em;
+  }
 
   .par-perf-grid {
     display: grid;
@@ -612,19 +654,21 @@
   .par-perf-avg { font-size: 20px; font-weight: 800; }
   .par-perf-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
 
-  /* Merged Par filter summary badge */
+  /* Merged Par filter summary badge (single compact pill) */
   .merged-par-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 5px;
-    margin: 0 0 8px;
-    padding: 7px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 3px 9px;
     background: var(--surface-2);
-    border-radius: 10px;
-    font-size: 12px;
+    border-radius: 999px;
+    font-size: 11px;
     font-weight: 700;
     color: var(--text);
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.35;
   }
   .merged-par-summary .mps-par { font-weight: 800; }
   .merged-par-summary .mps-sep { color: var(--text-muted); }
@@ -635,11 +679,12 @@
   .green-ctrl-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
+  .green-ctrl-row .seg button { font-size: 11px; padding: 4px 7px; }
 
   .scorecard-scroll {
     overflow-x: auto;
@@ -648,12 +693,12 @@
   .sc-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 11.5px;
     text-align: center;
-    min-width: 480px;
+    min-width: 460px;
   }
   .sc-table th, .sc-table td {
-    padding: 6px 4px;
+    padding: 4px 3px;
     border-bottom: 1px solid var(--border);
   }
   .sc-table th { color: var(--text-muted); font-weight: 700; }
@@ -662,31 +707,49 @@
 
   .mini-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
   }
   @media (min-width: 640px) {
-    .mini-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .mini-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
   }
   .mini-hole {
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 6px;
+    border-radius: 9px;
+    padding: 3px;
     cursor: pointer;
   }
   .mini-hole-head {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 9.5px;
     font-weight: 800;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
   }
   .mini-hole svg {
     display: block;
     width: 100%;
     height: auto;
     border-radius: 6px;
+  }
+
+  /* Box caps: compact on phones, roomier from tablet width up */
+  .map-merged { max-width: 330px; margin: 0 auto; }
+  .green-hole { max-width: 280px; margin: 0 auto; }
+  .map-green { max-width: 300px; margin: 0 auto; }
+  @media (min-width: 640px) {
+    .map-merged { max-width: 440px; }
+    .green-hole { max-width: 340px; }
+    .map-green { max-width: 380px; }
+    .kpi { text-align: left; padding: 10px 12px; }
+    .kpi-label { font-size: 11px; }
+    .kpi-val { font-size: 24px; margin-top: 2px; }
+    .kpi-sub { font-size: 11px; }
+    .dist-bars { gap: 8px; margin-top: 8px; }
+    .dist-chip { padding: 8px 6px; }
+    .dist-chip strong { font-size: 18px; }
+    .dist-chip span { font-size: 11px; }
   }
 
   .hidden { display: none !important; }
@@ -702,8 +765,9 @@
     gap: 6px;
     align-items: center;
     justify-content: flex-end;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
+  .save-round-bar .btn { font-size: 11.5px; padding: 5px 9px; }
   .save-round-form {
     width: 100%;
     display: flex;
@@ -853,7 +917,7 @@
             <div class="card-title">퍼팅 그린 (별도 기록)</div>
             <button class="btn primary" id="addPuttQuick">+ 퍼트 1 추가</button>
           </div>
-          <div class="green-box" style="max-width:340px;margin:0 auto;">
+          <div class="green-box green-hole" style="margin:0 auto;">
             <svg id="greenSvg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
           </div>
           <div class="map-toolbar">
@@ -889,21 +953,18 @@
     </div>
     <div class="summary-kpis" id="summaryKpis"></div>
 
-    <div class="card" style="margin-bottom:10px;">
+    <div class="card" style="margin-bottom:8px;">
       <div class="card-head">
-        <div class="card-title">구역별 샷 분포 (페어웨이 · 그린 · 러프 · 벙커 · 패널티)</div>
+        <div class="card-title">구역별 샷 분포</div>
         <span class="hint" id="accuracyHint"></span>
       </div>
       <div class="dist-bars" id="zoneDistBars"></div>
     </div>
 
-    <div class="card" style="margin-bottom:10px;">
+    <div class="card" style="margin-bottom:8px;">
       <div class="card-head">
         <div class="card-title">1~18홀 전체 샷 합쳐 보기</div>
-        <div class="seg" id="mergedColorSeg">
-          <button class="active" data-mcolor="par">Par별 색상</button>
-          <button data-mcolor="zone">구역별 색상</button>
-        </div>
+        <div class="merged-par-summary" id="mergedParSummary"></div>
       </div>
       <div class="green-ctrl-row">
         <div class="seg" id="mergedFilterSeg">
@@ -918,13 +979,18 @@
           <button data-mpar="5">Par 5</button>
         </div>
       </div>
-      <div class="merged-par-summary" id="mergedParSummary"></div>
-      <div class="legend" id="mergedCourseLegend">
-        <span class="leg-item"><span class="dot" style="background:var(--par3)"></span>Par 3</span>
-        <span class="leg-item"><span class="dot" style="background:var(--par4)"></span>Par 4</span>
-        <span class="leg-item"><span class="dot" style="background:var(--par5)"></span>Par 5</span>
+      <div class="merged-legend-row">
+        <div class="legend" id="mergedCourseLegend">
+          <span class="leg-item"><span class="dot" style="background:var(--par3)"></span>Par 3</span>
+          <span class="leg-item"><span class="dot" style="background:var(--par4)"></span>Par 4</span>
+          <span class="leg-item"><span class="dot" style="background:var(--par5)"></span>Par 5</span>
+        </div>
+        <div class="seg seg-xs" id="mergedColorSeg">
+          <button class="active" data-mcolor="par">Par별 색상</button>
+          <button data-mcolor="zone">구역별 색상</button>
+        </div>
       </div>
-      <div class="map-box" style="max-width:440px;margin:0 auto;">
+      <div class="map-box map-merged" style="margin:0 auto;">
         <svg id="mergedCourseSvg" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
       <div class="map-toolbar" style="justify-content:center;">
@@ -932,7 +998,7 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:10px;">
+    <div class="card" style="margin-bottom:8px;">
       <div class="card-head">
         <div class="card-title">1~18홀 전체 퍼팅 그린 합쳐 보기</div>
         <div class="seg" id="mergedGreenZoomSeg">
@@ -962,7 +1028,7 @@
         <span class="leg-item"><span class="dot" style="background:var(--par5)"></span>Par 5</span>
         <span class="leg-item" style="margin-left:auto;">★금색: 원펏 · 흰색: P1 · 주황: P2+</span>
       </div>
-      <div class="green-box" style="max-width:380px;margin:0 auto;">
+      <div class="green-box map-green" style="margin:0 auto;">
         <svg id="mergedGreenSvg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
       </div>
       <div class="map-toolbar" style="justify-content:center;">
@@ -970,7 +1036,7 @@
       </div>
     </div>
 
-    <div class="card" style="margin-bottom:10px;">
+    <div class="card" style="margin-bottom:8px;">
       <div class="card-head">
         <div class="card-title">18홀 스코어카드</div>
         <span class="hint">홀 번호를 누르면 이동</span>
@@ -1056,13 +1122,28 @@
   const TEE = { x: 180, y: 422 };
   const PX_PER_UNIT = 1.05; // 300 units = 315px (66 + 315 = 381)
 
-  // Bunkers: left & right fairway bunkers + green-side bunkers
+  // Bunkers: left & right fairway bunkers (long vertical ovals) + green-side bunkers
+  // detectZone() reads this same array, so the hit test follows any change made here.
   const BUNKERS = [
-    { cx: 102, cy: 235, rx: 19, ry: 29, rot: -10 }, // Left fairway bunker
-    { cx: 258, cy: 205, rx: 19, ry: 28, rot: 12 },  // Right fairway bunker
-    { cx: 122, cy: 94,  rx: 18, ry: 13, rot: -18 }, // Left green-side bunker
-    { cx: 238, cy: 84,  rx: 18, ry: 14, rot: 16 }   // Right green-side bunker
+    { cx: 98,  cy: 240, rx: 17, ry: 42, rot: -8 },  // Left fairway bunker (stretched vertically)
+    { cx: 262, cy: 198, rx: 17, ry: 40, rot: 8 },   // Right fairway bunker (stretched vertically)
+    { cx: 116, cy: 108, rx: 15, ry: 24, rot: -20 }, // Left green-side bunker
+    { cx: 244, cy: 100, rx: 15, ry: 24, rot: 20 }   // Right green-side bunker
   ];
+
+  // Sand shape + lip outline + label, shared by the hole map, the merged map and the mini maps
+  function bunkerMarkup(mini) {
+    const lip = mini ? 1.1 : 2.2;
+    return BUNKERS.map(b => {
+      const t = `rotate(${b.rot} ${b.cx} ${b.cy})`;
+      let out = `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" transform="${t}" fill="#f8e7b9" stroke="#a97a17" stroke-width="${lip}"/>`;
+      out += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx - 3.4}" ry="${b.ry - 3.4}" transform="${t}" fill="none" stroke="rgba(169,122,23,0.40)" stroke-width="${mini ? 0.7 : 1}"/>`;
+      if (!mini) {
+        out += `<text x="${b.cx}" y="${b.cy + 2.4}" text-anchor="middle" font-size="6.8" font-family="Barlow Condensed, Pretendard, sans-serif" font-weight="800" letter-spacing="0.3" fill="#7c5a11" stroke="#f8e7b9" stroke-width="1.8" paint-order="stroke">BUNKER</text>`;
+      }
+      return out;
+    }).join('');
+  }
 
   // State
   let currentHole = Number(sessionStorage.getItem('golf_tab_hole') || 1);
@@ -1195,10 +1276,8 @@
       <ellipse cx="${PIN.x}" cy="${PIN.y}" rx="46" ry="34" fill="#93dd7e" stroke="#d9f6cb" stroke-width="2"/>
     `;
 
-    // Bunkers
-    BUNKERS.forEach(b => {
-      html += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" transform="rotate(${b.rot} ${b.cx} ${b.cy})" fill="#f3e3b8" stroke="#ddc794" stroke-width="1.5"/>`;
-    });
+    // Bunkers (tall sand shapes with a clear lip outline)
+    html += bunkerMarkup(mini);
 
     // Tee box
     html += `<rect x="156" y="414" width="48" height="16" rx="5" fill="#fdfcf6" stroke="#8fce78" stroke-width="1.2"/>`;
@@ -1227,8 +1306,6 @@
         <text x="18" y="34" font-size="9" font-weight="800" fill="#b8514a">PENALTY</text>
         <text x="46" y="58" font-size="9" font-weight="800" fill="#24603a">ROUGH</text>
         <text x="180" y="290" text-anchor="middle" font-size="10" font-weight="800" fill="rgba(24,62,36,0.42)">FAIRWAY</text>
-        <text x="102" y="238" text-anchor="middle" font-size="8" font-weight="800" fill="#8a6a22">BUNKER</text>
-        <text x="258" y="208" text-anchor="middle" font-size="8" font-weight="800" fill="#8a6a22">BUNKER</text>
       `;
     }
 
@@ -1506,19 +1583,20 @@
     document.querySelectorAll('#mergedCourseParSeg button').forEach(b => b.classList.toggle('active', b.dataset.mpar === mergedCoursePar));
   }
 
-  // One-line even-par summary for the Par filter of the merged 1~18H map
+  // One-line even-par badge for the Par filter of the merged 1~18H map (sits in the card header)
   function renderMergedParSummary(holes) {
     const el = document.getElementById('mergedParSummary');
     if (!el) return;
     const isAll = mergedCoursePar === 'all';
     const target = isAll ? holes : holes.filter(x => x.hd.par === Number(mergedCoursePar));
     const played = target.filter(x => x.st.score > 0);
-    const parLabel = isAll ? '전체 Par' : `Par ${mergedCoursePar}`;
+    const parLabel = isAll ? '전체' : `Par ${mergedCoursePar}`;
     if (!played.length) {
+      el.title = `${parLabel} · 기록 없음 (0/${target.length}홀)`;
       el.innerHTML = `
         <span class="mps-par">${parLabel}</span>
         <span class="mps-sep">·</span>
-        <span class="mps-total">기록 없음 (0/${target.length}홀)</span>
+        <span class="mps-total">기록 없음</span>
       `;
       return;
     }
@@ -1526,12 +1604,13 @@
     const sumPar = played.reduce((a, x) => a + x.hd.par, 0);
     const diff = sumScore - sumPar;
     const cls = diff === 0 ? 'even' : (diff > 0 ? 'over' : 'under');
-    const diffStr = diff === 0 ? 'Even (0)' : (diff > 0 ? `+${diff}` : `${diff}`);
+    const diffStr = diff === 0 ? 'Even' : (diff > 0 ? `+${diff}` : `${diff}`);
+    el.title = `${parLabel} · ${played.length}/${target.length}홀 기록 · 이븐파 대비 ${diffStr} · 총 ${sumScore}타 (Par ${sumPar})`;
     el.innerHTML = `
-      <span class="mps-par">${parLabel} (${played.length}/${target.length}홀 기록)</span>
+      <span class="mps-par">${parLabel}</span>
       <span class="mps-sep">·</span>
-      <span class="mps-diff ${cls}">이븐파 대비 ${diffStr}</span>
-      <span class="mps-total">(총 ${sumScore}타 · Par ${sumPar})</span>
+      <span class="mps-diff ${cls}">${diffStr}</span>
+      <span class="mps-total">(${sumScore}타)</span>
     `;
   }
 
@@ -1557,9 +1636,7 @@
             fill="#78c866" stroke="#93db80" stroke-width="1.5"/>
       <ellipse cx="${PIN.x}" cy="${PIN.y}" rx="46" ry="34" fill="#93dd7e" stroke="#d9f6cb" stroke-width="2"/>
     `;
-    BUNKERS.forEach(b => {
-      html += `<ellipse cx="${b.cx}" cy="${b.cy}" rx="${b.rx}" ry="${b.ry}" transform="rotate(${b.rot} ${b.cx} ${b.cy})" fill="#f3e3b8" stroke="#ddc794" stroke-width="1.5"/>`;
-    });
+    html += bunkerMarkup(false);
     html += `<rect x="156" y="414" width="48" height="16" rx="5" fill="#fdfcf6" stroke="#8fce78" stroke-width="1.2"/>`;
     html += `<text x="180" y="426" text-anchor="middle" font-size="9" font-weight="800" fill="#2f6b3d">TEE</text>`;
 
@@ -1730,12 +1807,12 @@
       <div class="kpi">
         <div class="kpi-label">총 스코어</div>
         <div class="kpi-val num">${totalScore || '-'}</div>
-        <div class="kpi-sub">${played}/18홀 기준 (${diffStr})</div>
+        <div class="kpi-sub">${played}/18홀 ${diffStr}</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">총 퍼팅</div>
         <div class="kpi-val num">${totalPutts}</div>
-        <div class="kpi-sub">${played ? (totalPutts / played).toFixed(1) : '0.0'} / 홀</div>
+        <div class="kpi-sub">${played ? (totalPutts / played).toFixed(1) : '0.0'}/홀</div>
       </div>
       <div class="kpi">
         <div class="kpi-label">총 패널티</div>
@@ -1745,7 +1822,7 @@
       <div class="kpi">
         <div class="kpi-label">총 기록 샷</div>
         <div class="kpi-val num">${(zoneCounts.fairway + zoneCounts.green + zoneCounts.rough + zoneCounts.bunker) + totalPutts}</div>
-        <div class="kpi-sub">코스(패널티 제외) + 퍼팅</div>
+        <div class="kpi-sub">코스+퍼팅</div>
       </div>
     `;
 
