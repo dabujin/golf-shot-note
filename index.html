@@ -611,6 +611,34 @@
   .par-tag.p5 { background: var(--par5-bg); color: var(--par5); }
   .par-perf-avg { font-size: 20px; font-weight: 800; }
   .par-perf-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+
+  /* Par score calculator */
+  .par-score-body { margin-top: 8px; }
+  .par-score-target { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 6px; }
+  .par-score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+    gap: 6px;
+  }
+  .par-score-cell {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 7px 4px;
+    text-align: center;
+  }
+  .par-score-cell strong { display: block; font-size: 16px; font-weight: 800; line-height: 1.15; }
+  .par-score-cell span { display: block; font-size: 10.5px; font-weight: 700; color: var(--text-muted); margin-top: 1px; }
+  .par-hole-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .par-hole-chip {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .par-hole-chip.unplayed { color: var(--text-muted); }
   .green-ctrl-row {
     display: flex;
     flex-wrap: wrap;
@@ -820,7 +848,7 @@
             <button class="btn" id="undoCourseBtn">마지막 샷 취소</button>
             <button class="btn danger" id="clearHoleBtn">이 홀 초기화</button>
           </div>
-          <span class="hint" id="lastShotInfo">맵을 눌러 1번 샷 기록</span>
+          <span class="hint" id="lastShotInfo">맵을 눌러 샷 기록 · 찍은 샷을 다시 누르면 취소</span>
         </div>
       </div>
 
@@ -836,7 +864,7 @@
             <svg id="greenSvg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
           </div>
           <div class="map-toolbar">
-            <span class="hint">그린을 탭하면 퍼팅 위치와 순서(P1, P2…)가 기록됩니다</span>
+            <span class="hint">그린을 탭하면 퍼팅 위치와 순서(P1, P2…)가 기록됩니다 · 찍은 퍼트를 다시 누르면 취소</span>
             <button class="btn" id="undoPuttBtn">마지막 퍼트 취소</button>
           </div>
         </div>
@@ -867,6 +895,20 @@
       <button class="btn" id="cancelSaveRoundBtn">취소</button>
     </div>
     <div class="summary-kpis" id="summaryKpis"></div>
+
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">Par별 점수 계산</div>
+        <span class="hint">Par 3 / 4 / 5 버튼을 누르면 그 홀들만 계산</span>
+      </div>
+      <div class="seg" id="parScoreSeg">
+        <button class="active" data-pscore="all">전체</button>
+        <button data-pscore="3">Par 3</button>
+        <button data-pscore="4">Par 4</button>
+        <button data-pscore="5">Par 5</button>
+      </div>
+      <div class="par-score-body" id="parScoreBody"></div>
+    </div>
 
     <div class="card" style="margin-bottom:10px;">
       <div class="card-head">
@@ -1335,9 +1377,9 @@
     if (hd.shots.length > 0) {
       const last = hd.shots[hd.shots.length - 1];
       const d = distToPin(last.x, last.y);
-      lastInfo.textContent = `${hd.shots.length}번 샷: ${ZONE_META[last.zone].label} · 핀까지 ${d}${meta.unit}`;
+      lastInfo.textContent = `${hd.shots.length}번 샷: ${ZONE_META[last.zone].label} · 핀까지 ${d}${meta.unit} · 다시 누르면 취소`;
     } else {
-      lastInfo.textContent = '맵을 눌러 1번 샷 기록';
+      lastInfo.textContent = '맵을 눌러 샷 기록 · 찍은 샷을 다시 누르면 취소';
     }
 
     document.getElementById('undoCourseBtn').disabled = hd.shots.length === 0;
@@ -1481,6 +1523,57 @@
   let mergedFilter = 'all';
   let mergedCoursePar = 'all';
   let mergedCourseColor = 'par';
+  let parScoreSel = 'all';
+
+  function syncParSegButtons() {
+    document.querySelectorAll('#parScoreSeg button').forEach(b => b.classList.toggle('active', b.dataset.pscore === parScoreSel));
+    document.querySelectorAll('#mergedCourseParSeg button').forEach(b => b.classList.toggle('active', b.dataset.mpar === mergedCoursePar));
+  }
+
+  function renderParScoreCard(holes) {
+    const bodyEl = document.getElementById('parScoreBody');
+    if (!bodyEl) return;
+    const isAll = parScoreSel === 'all';
+    const target = isAll ? holes : holes.filter(x => x.hd.par === Number(parScoreSel));
+    const played = target.filter(x => x.st.score > 0);
+    const sumScore = played.reduce((a, x) => a + x.st.score, 0);
+    const sumPar = played.reduce((a, x) => a + x.hd.par, 0);
+    const sumPutts = played.reduce((a, x) => a + x.st.putts, 0);
+    const sumPenalty = played.reduce((a, x) => a + x.st.penalty, 0);
+    const diff = sumScore - sumPar;
+    const diffStr = !played.length ? '-' : (diff === 0 ? '±0' : (diff > 0 ? `+${diff}` : `${diff}`));
+    const avgScore = played.length ? (sumScore / played.length).toFixed(1) : '-';
+    const avgPutt = played.length ? (sumPutts / played.length).toFixed(1) : '-';
+
+    const cell = (label, val, sub = '') => `
+      <div class="par-score-cell">
+        <strong class="num">${val}</strong>
+        <span>${label}${sub ? ` · ${sub}` : ''}</span>
+      </div>
+    `;
+
+    bodyEl.innerHTML = `
+      <div class="par-score-target">${isAll
+        ? '대상: 1~18홀 전체'
+        : `대상: Par ${parScoreSel} 홀 ${target.length}개 (${target.map(x => x.h + 'H').join(' · ')})`}</div>
+      <div class="par-score-grid">
+        ${cell('대상 홀', `${target.length}홀`)}
+        ${cell('기록 완료', `${played.length}홀`)}
+        ${cell('총 스코어', played.length ? `${sumScore}타` : '-', played.length ? `Par ${sumPar}` : '')}
+        ${cell('기준 Par 대비', diffStr)}
+        ${cell('평균 타수', avgScore)}
+        ${cell('총 퍼팅', sumPutts, `평균 ${avgPutt}`)}
+        ${cell('총 패널티', sumPenalty)}
+      </div>
+      <div class="par-hole-chips">
+        ${target.map(x => `
+          <span class="par-hole-chip ${x.st.score > 0 ? '' : 'unplayed'}" style="border-left-color:${PAR_COLORS[x.hd.par] || 'var(--par4)'}">
+            ${x.h}H: ${x.st.score > 0 ? `${x.st.score}타` : '-'}
+          </span>
+        `).join('')}
+      </div>
+    `;
+  }
 
   function renderMergedCourseSvg(svgEl, holes) {
     const unit = meta.unit;
@@ -1698,6 +1791,10 @@
       </div>
     `;
 
+    // Par 3 / 4 / 5 score calculator (1~18홀 전체 샷 보기의 Par 필터와 동기화)
+    renderParScoreCard(holes);
+    syncParSegButtons();
+
     // Zone distribution
     const totalCourse = Object.values(zoneCounts).reduce((a, b) => a + b, 0);
     document.getElementById('accuracyHint').textContent = `코스 샷 ${totalCourse}개 기준`;
@@ -1827,7 +1924,17 @@
   document.querySelectorAll('#mergedCourseParSeg button').forEach(btn => {
     btn.onclick = () => {
       mergedCoursePar = btn.dataset.mpar;
-      document.querySelectorAll('#mergedCourseParSeg button').forEach(b => b.classList.toggle('active', b === btn));
+      parScoreSel = btn.dataset.mpar;   // Par별 점수 계산도 함께 전환
+      syncParSegButtons();
+      renderSummaryView();
+    };
+  });
+
+  document.querySelectorAll('#parScoreSeg button').forEach(btn => {
+    btn.onclick = () => {
+      parScoreSel = btn.dataset.pscore;
+      mergedCoursePar = btn.dataset.pscore;   // 전체 샷 보기의 Par 필터도 함께 전환
+      syncParSegButtons();
       renderSummaryView();
     };
   });
@@ -1875,8 +1982,20 @@
 
   document.getElementById('courseSvg').addEventListener('click', (evt) => {
     const { x, y } = svgCoords(evt.currentTarget, evt);
-    const zone = detectZone(x, y);
     const d = loadHole(currentHole);
+    // 찍힌 샷을 다시 누르면 새 샷 대신 그 샷을 취소(삭제)
+    let hitIdx = -1, hitDist = Infinity;
+    d.shots.forEach((s, i) => {
+      const dist = Math.hypot(s.x - x, s.y - y);
+      if (dist <= 16 && dist < hitDist) { hitDist = dist; hitIdx = i; }
+    });
+    if (hitIdx >= 0) {
+      d.shots.splice(hitIdx, 1);
+      saveHole(currentHole, d);
+      renderHoleView();
+      return;
+    }
+    const zone = detectZone(x, y);
     d.shots.push({ x, y, zone });
     saveHole(currentHole, d);
     renderHoleView();
@@ -1885,6 +2004,18 @@
   document.getElementById('greenSvg').addEventListener('click', (evt) => {
     const { x, y } = svgCoords(evt.currentTarget, evt);
     const d = loadHole(currentHole);
+    // 찍힌 퍼트를 다시 누르면 새 퍼트 대신 그 퍼트를 취소(삭제)
+    let hitIdx = -1, hitDist = Infinity;
+    d.putts.forEach((p, i) => {
+      const dist = Math.hypot(p.x - x, p.y - y);
+      if (dist <= 15 && dist < hitDist) { hitDist = dist; hitIdx = i; }
+    });
+    if (hitIdx >= 0) {
+      d.putts.splice(hitIdx, 1);
+      saveHole(currentHole, d);
+      renderHoleView();
+      return;
+    }
     d.putts.push({ x, y });
     saveHole(currentHole, d);
     renderHoleView();
