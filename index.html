@@ -738,6 +738,11 @@
   .map-merged { max-width: 330px; margin: 0 auto; }
   .green-hole { max-width: 280px; margin: 0 auto; }
   .map-green { max-width: 300px; margin: 0 auto; }
+  @media (max-width: 380px) {
+    /* small phones (360x800): keep the whole merged map inside one screen */
+    .map-merged { max-width: 300px; }
+    .green-hole { max-width: 258px; }
+  }
   @media (min-width: 640px) {
     .map-merged { max-width: 440px; }
     .green-hole { max-width: 340px; }
