@@ -1,4 +1,4 @@
-const CACHE_NAME = 'golf-shot-note-v13';
+const CACHE_NAME = 'golf-shot-note-v14';
 const ASSETS = [
   './',
   './index.html',

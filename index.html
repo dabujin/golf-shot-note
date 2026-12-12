@@ -278,8 +278,8 @@
   }
   @media (min-width: 820px) {
     .hole-grid {
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-      grid-template-areas: "putt map" "log map";
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      grid-template-areas: "map putt" "map log";
       align-items: start;
     }
     .hole-grid .putt-card { grid-area: putt; }
@@ -914,22 +914,7 @@
     </div>
 
     <div class="hole-grid">
-      <!-- First: Putting Green -->
-      <div class="card putt-card">
-        <div class="card-head putt-head">
-          <div class="card-title">퍼팅 그린 <span class="hint">(별도 기록)</span></div>
-          <div class="putt-head-actions">
-            <button class="btn" id="undoPuttBtn">마지막 퍼트 취소</button>
-            <button class="btn primary" id="addPuttQuick">+ 퍼트 1 추가</button>
-          </div>
-        </div>
-        <div class="hint putt-hint">그린을 탭하면 P1·P2… 순서로 기록 · 다시 누르면 취소</div>
-        <div class="green-box green-hole" style="margin:0 auto;">
-          <svg id="greenSvg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
-        </div>
-      </div>
-
-      <!-- Next: Course Shot Map -->
+      <!-- First: Course Shot Map -->
       <div class="card course-card">
         <div class="card-head">
           <div class="card-title">코스 샷 맵 <span class="hint">(탭해서 샷 찍기)</span></div>
@@ -951,6 +936,21 @@
             <button class="btn danger" id="clearHoleBtn">이 홀 초기화</button>
           </div>
           <span class="hint" id="lastShotInfo">맵을 눌러 샷 기록 · 찍은 샷을 다시 누르면 취소</span>
+        </div>
+      </div>
+
+      <!-- Next: Putting Green -->
+      <div class="card putt-card">
+        <div class="card-head putt-head">
+          <div class="card-title">퍼팅 그린 <span class="hint">(별도 기록)</span></div>
+          <div class="putt-head-actions">
+            <button class="btn" id="undoPuttBtn">마지막 퍼트 취소</button>
+            <button class="btn primary" id="addPuttQuick">+ 퍼트 1 추가</button>
+          </div>
+        </div>
+        <div class="hint putt-hint">그린을 탭하면 P1·P2… 순서로 기록 · 다시 누르면 취소</div>
+        <div class="green-box green-hole" style="margin:0 auto;">
+          <svg id="greenSvg" viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg"></svg>
         </div>
       </div>
 
