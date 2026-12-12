@@ -492,24 +492,54 @@
     line-height: 1;
   }
 
+  /* Compact: small label on top, then [−] value [+] on one row, so the card stays short */
   .stats-card {
-    padding: 7px 9px;
+    padding: 5px 8px 6px;
     margin-bottom: 8px;
   }
   .stats-card .card-head {
-    margin-bottom: 5px;
+    margin-bottom: 3px;
+  }
+  .stats-card .card-title {
+    font-size: 13px;
+  }
+  .stats-card .card-head .hint {
+    font-size: 10.5px;
+  }
+  .stats-card .stats-3 {
+    gap: 6px;
   }
   .stats-card .stat-box {
-    padding: 5px 4px;
+    padding: 3px 4px 4px;
+    border-radius: 10px;
+  }
+  .stats-card .stat-label {
+    font-size: 10px;
+    line-height: 1.2;
+    gap: 3px;
+  }
+  .stats-card .auto-tag {
+    font-size: 9px;
+    line-height: 1.5;
+    padding: 0 4px;
+  }
+  .stats-card .stat-ctrl {
+    justify-content: space-between;
+    gap: 4px;
   }
   .stats-card .stat-val {
-    font-size: 21px;
-    margin: 1px 0;
+    font-size: 20px;
+    line-height: 1;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    text-align: center;
   }
   .stats-card .mini-btn {
-    width: 26px;
-    height: 21px;
-    font-size: 13px;
+    width: 30px;
+    height: 27px;
+    font-size: 15px;
+    flex: 0 0 30px;
   }
 
   /* Putting green card */
@@ -759,16 +789,21 @@
     border-radius: 6px;
   }
 
-  /* Box caps: compact on phones, roomier from tablet width up */
-  .map-merged { max-width: 330px; margin: 0 auto; }
+  /* Box caps: compact on phones, roomier from tablet width up.
+     The per-hole course map and the 18-hole merged map share one size —
+     the mid point of the old full-width hole map and the old 330px cap. */
+  .course-card .map-box { max-width: 336px; margin: 0 auto; }
+  .map-merged { max-width: 336px; margin: 0 auto; }
   .green-hole { max-width: 280px; margin: 0 auto; }
   .map-green { max-width: 300px; margin: 0 auto; }
   @media (max-width: 380px) {
-    /* small phones (360x800): keep the whole merged map inside one screen */
-    .map-merged { max-width: 300px; }
+    /* small phones (360x800): keep the whole map inside one screen */
+    .course-card .map-box { max-width: 306px; }
+    .map-merged { max-width: 306px; }
     .green-hole { max-width: 258px; }
   }
   @media (min-width: 640px) {
+    .course-card .map-box { max-width: 440px; }
     .map-merged { max-width: 440px; }
     .green-hole { max-width: 340px; }
     .map-green { max-width: 380px; }
@@ -1532,9 +1567,9 @@
           <span>${it.label}</span>
           <button class="auto-tag" data-reset="${it.key}">${it.manual ? '수동(복귀)' : '자동'}</button>
         </div>
-        <div class="stat-val num">${it.val}</div>
         <div class="stat-ctrl">
           <button class="mini-btn" data-step="-1" data-field="${it.key}" data-cur="${it.val}">-</button>
+          <div class="stat-val num">${it.val}</div>
           <button class="mini-btn" data-step="1" data-field="${it.key}" data-cur="${it.val}">+</button>
         </div>
       </div>
