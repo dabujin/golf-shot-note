@@ -896,6 +896,167 @@
   .round-item-title { font-weight: 800; font-size: 14px; }
   .round-item-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
   .round-item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* Compare view: season summary card */
+  .season-card { margin-bottom: 10px; }
+  .year-select {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 7px;
+    max-width: 58%;
+    min-width: 0;
+  }
+  .season-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .season-kpi {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 3px 6px;
+    text-align: center;
+    min-width: 0;
+  }
+  .season-kpi-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .season-kpi-val {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.18;
+    margin-top: 1px;
+    white-space: nowrap;
+    letter-spacing: -0.02em;
+  }
+  .season-kpi-val small { font-size: 11px; font-weight: 800; margin-left: 1px; }
+  .recent5-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 9px 0 5px;
+  }
+  .recent5-title { font-size: 11.5px; font-weight: 800; color: var(--text-muted); }
+  .recent5-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 2px 6px;
+    white-space: nowrap;
+  }
+  .recent5-badge.down { color: var(--double); background: var(--penalty-bg); }
+  .recent5-badge.flat { color: var(--text-muted); background: var(--surface-2); }
+  .recent5-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .recent5-empty {
+    grid-column: 1 / -1;
+    padding: 8px 0;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .s5-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    padding: 5px 2px 4px;
+    min-width: 0;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    text-align: center;
+  }
+  .s5-card:active { transform: scale(0.97); }
+  .s5-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .s5-star { color: #d8a01f; font-size: 9px; }
+  .s5-score { font-size: 15px; font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; }
+  .s5-course {
+    font-size: 8.5px;
+    color: var(--text-muted);
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Compare view: round list search / paging */
+  .btn-mini {
+    font-size: 10.5px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .round-search-box {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    padding: 4px 9px;
+    margin: 0 0 8px;
+  }
+  .round-search-icon { font-size: 12px; color: var(--text-muted); line-height: 1; }
+  .round-search-box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: var(--text);
+    padding: 4px 0;
+  }
+  .round-list-foot {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .round-list-foot .hint { font-size: 11px; }
+  .round-list-foot .spacer { margin-left: auto; }
+  .round-list-foot .btn { font-size: 11px; padding: 6px 10px; }
+  .backup-remind {
+    margin-top: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--bogey);
+    background: #fdf6e8;
+    border: 1px dashed #e3c98f;
+    border-radius: 8px;
+    padding: 5px 8px;
+  }
 </style>
 </head>
 <body>
@@ -1120,18 +1281,25 @@
 
   <!-- COMPARE VIEW -->
   <section id="compareView" class="hidden">
-    <div class="card" style="margin-bottom:10px;">
+    <!-- 1) 시즌 기록 요약 -->
+    <div class="card season-card" id="seasonCard">
       <div class="card-head">
-        <div class="card-title">저장된 라운드 목록</div>
-        <span class="hint" id="savedRoundCount">0개</span>
+        <div class="card-title">시즌 기록 요약</div>
+        <select id="seasonYearSelect" class="year-select" aria-label="연도 선택"></select>
       </div>
-      <div id="savedRoundsList"></div>
+      <div class="season-kpis" id="seasonKpis"></div>
+      <div class="recent5-head">
+        <span class="recent5-title">최근 5경기 결과</span>
+        <span class="recent5-badge" id="recent5Badge"></span>
+      </div>
+      <div class="recent5-row" id="recent5Row"></div>
     </div>
 
+    <!-- 2) 두 라운드 나란히 비교 -->
     <div class="card" style="margin-bottom:10px;" id="compareBoardCard">
       <div class="card-head">
         <div class="card-title">두 라운드 나란히 비교</div>
-        <span class="hint">비교할 라운드 선택</span>
+        <button class="btn primary btn-mini" id="recentVsBestBtn">최근 vs 베스트</button>
       </div>
       <div class="compare-selects">
         <select id="compareSelectA"></select>
@@ -1139,6 +1307,20 @@
       </div>
       <div id="compareTableWrap"></div>
       <div class="compare-dual-maps" id="compareDualMaps"></div>
+    </div>
+
+    <!-- 3) 저장된 라운드 목록 -->
+    <div class="card" style="margin-bottom:10px;">
+      <div class="card-head">
+        <div class="card-title">저장된 라운드 목록</div>
+        <span class="hint" id="savedRoundCount">0개</span>
+      </div>
+      <div class="round-search-box">
+        <span class="round-search-icon">⌕</span>
+        <input type="search" id="roundSearchInput" placeholder="골프장명·날짜 검색 (예: 블랙스톤)" autocomplete="off">
+      </div>
+      <div id="savedRoundsList"></div>
+      <div class="round-list-foot" id="roundListFoot"></div>
     </div>
 
     <div class="card">
@@ -1154,6 +1336,7 @@
         </label>
         <span class="hint" id="backupStatus"></span>
       </div>
+      <div class="backup-remind hidden" id="backupRemind"></div>
     </div>
   </section>
 
@@ -2346,20 +2529,357 @@
     return [];
   }
 
-  function renderCompareView() {
-    const list = loadRoundsIndex();
-    document.getElementById('savedRoundCount').textContent = `${list.length}개 저장됨`;
-    const listEl = document.getElementById('savedRoundsList');
-    listEl.textContent = '';
+  // ===== [라운드 비교] 탭: 시즌 기록 요약 · 두 라운드 비교 · 저장 목록 =====
+  const seasonState = { year: 'all', search: '', visible: 5, a: null, b: null };
+  const ROUND_INITIAL_ROWS = 5;
+  const ROUND_PAGE_STEP = 10;
+  const BACKUP_REMIND_DAYS = 30;
 
+  function roundYearOf(r) {
+    const m = /^(\d{4})/.exec(String((r && r.date) || ''));
+    return m ? m[1] : '';
+  }
+
+  function roundSortKey(r) {
+    return String((r && r.date) || '') + '|' + String((r && r.id) || '');
+  }
+
+  function sortRoundsDesc(arr) {
+    return arr.slice().sort((x, y) => roundSortKey(y).localeCompare(roundSortKey(x)));
+  }
+
+  function scoredRounds(arr) {
+    return arr.filter(r => Number(r.score) > 0);
+  }
+
+  function avgOf(nums) {
+    if (!nums.length) return null;
+    return nums.reduce((s, v) => s + v, 0) / nums.length;
+  }
+
+  function fmt1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+
+  function scopeRounds(list) {
+    return seasonState.year === 'all' ? list.slice() : list.filter(r => roundYearOf(r) === seasonState.year);
+  }
+
+  function mmddOf(dateStr) {
+    const s = String(dateStr || '');
+    return s.length >= 10 ? `${s.slice(5, 7)}/${s.slice(8, 10)}` : (s || '--/--');
+  }
+
+  function compareHeadLabel(r) {
+    if (!r) return '';
+    if (r.id === '__current__') return r.label || '현재 라운드';
+    return `${r.date} · ${r.course}`;
+  }
+
+  function scrollToCompareBoard() {
+    const card = document.getElementById('compareBoardCard');
+    if (card && typeof card.scrollIntoView === 'function') {
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // 연도 드롭다운: 전체 연도(기본) + 저장된 연도 내림차순
+  function renderSeasonYearSelect(list) {
+    const sel = document.getElementById('seasonYearSelect');
+    const counts = {};
+    list.forEach(r => { const y = roundYearOf(r); if (y) counts[y] = (counts[y] || 0) + 1; });
+    const years = Object.keys(counts).sort((a, b) => b.localeCompare(a));
+    if (seasonState.year !== 'all' && !counts[seasonState.year]) seasonState.year = 'all';
+
+    sel.textContent = '';
+    const allOpt = document.createElement('option');
+    allOpt.value = 'all';
+    allOpt.textContent = `전체 연도 (${list.length}회)`;
+    sel.appendChild(allOpt);
+    years.forEach(y => {
+      const o = document.createElement('option');
+      o.value = y;
+      o.textContent = `${y}년 (${counts[y]}회)`;
+      sel.appendChild(o);
+    });
+    sel.value = seasonState.year;
+    sel.onchange = () => {
+      seasonState.year = sel.value;
+      seasonState.visible = ROUND_INITIAL_ROWS;
+      renderCompareView();
+    };
+  }
+
+  // 시즌 기록 요약 카드 (선택된 연도 범위)
+  function renderSeasonSummary(list) {
+    const scope = scopeRounds(list);
+    const scored = scoredRounds(scope);
+    const avg = avgOf(scored.map(r => Number(r.score)));
+    const best = scored.length ? Math.min.apply(null, scored.map(r => Number(r.score))) : null;
+
+    const kpis = [
+      { label: '총 라운드', val: String(scope.length), unit: '회' },
+      { label: '평균 스코어', val: avg === null ? '-' : fmt1(avg), unit: avg === null ? '' : '타' },
+      { label: '베스트', val: best === null ? '-' : String(best), unit: best === null ? '' : '타' }
+    ];
+    const kpiWrap = document.getElementById('seasonKpis');
+    kpiWrap.textContent = '';
+    kpis.forEach(k => {
+      const box = document.createElement('div');
+      box.className = 'season-kpi';
+      const lab = document.createElement('div');
+      lab.className = 'season-kpi-label';
+      lab.textContent = k.label;
+      const val = document.createElement('div');
+      val.className = 'season-kpi-val num';
+      val.textContent = k.val;
+      if (k.unit) {
+        const u = document.createElement('small');
+        u.textContent = k.unit;
+        val.appendChild(u);
+      }
+      box.appendChild(lab);
+      box.appendChild(val);
+      kpiWrap.appendChild(box);
+    });
+
+    // 최근 5경기 (선택 범위 기준, 최신이 왼쪽)
+    const recent = sortRoundsDesc(scope).slice(0, 5);
+    const row = document.getElementById('recent5Row');
+    row.textContent = '';
+    if (!recent.length) {
+      const empty = document.createElement('div');
+      empty.className = 'recent5-empty';
+      empty.textContent = '이 범위에 저장된 라운드가 아직 없어요.';
+      row.appendChild(empty);
+    } else {
+      recent.forEach(r => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 's5-card';
+        btn.title = `${r.date} · ${r.course} · ${r.score || '-'}타`;
+
+        const dateEl = document.createElement('div');
+        dateEl.className = 's5-date num';
+        dateEl.textContent = mmddOf(r.date);
+        if (best !== null && Number(r.score) === best) {
+          const star = document.createElement('span');
+          star.className = 's5-star';
+          star.textContent = '★';
+          dateEl.appendChild(star);
+        }
+        const scoreEl = document.createElement('div');
+        scoreEl.className = 's5-score num';
+        scoreEl.textContent = r.score ? String(r.score) : '-';
+        const courseEl = document.createElement('div');
+        courseEl.className = 's5-course';
+        courseEl.textContent = r.course || '';
+
+        btn.appendChild(dateEl);
+        btn.appendChild(scoreEl);
+        btn.appendChild(courseEl);
+        // 카드를 누르면 이 라운드가 비교 B(오른쪽)로 선택된다
+        btn.onclick = () => {
+          seasonState.b = r.id;
+          renderCompareView();
+          scrollToCompareBoard();
+        };
+        row.appendChild(btn);
+      });
+    }
+
+    // 최근 평균 배지 (선택 범위 전체 평균과 비교)
+    const badge = document.getElementById('recent5Badge');
+    const recentAvg = avgOf(recent.filter(r => Number(r.score) > 0).map(r => Number(r.score)));
+    if (recentAvg === null) {
+      badge.textContent = '';
+      badge.className = 'recent5-badge flat hidden';
+    } else if (avg === null) {
+      badge.textContent = `최근 평균 ${fmt1(recentAvg)}타`;
+      badge.className = 'recent5-badge flat';
+    } else {
+      const diff = avg - recentAvg; // + 이면 최근 타수가 더 낮다(좋다)
+      if (Math.abs(diff) < 0.05) {
+        badge.textContent = `최근 평균 ${fmt1(recentAvg)}타 (±0.0)`;
+        badge.className = 'recent5-badge flat';
+      } else if (diff > 0) {
+        badge.textContent = `최근 평균 ${fmt1(recentAvg)}타 (▲${fmt1(diff)})`;
+        badge.className = 'recent5-badge';
+      } else {
+        badge.textContent = `최근 평균 ${fmt1(recentAvg)}타 (▼${fmt1(Math.abs(diff))})`;
+        badge.className = 'recent5-badge down';
+      }
+    }
+  }
+
+  // 두 라운드 나란히 비교 카드
+  function renderCompareBoard(list) {
+    const curSnap = buildCurrentRoundSnapshot('진행 중', '현재 라운드');
+    const sorted = sortRoundsDesc(list);
+    const roundById = { __current__: Object.assign({}, curSnap, { id: '__current__', label: `현재 라운드 (${curSnap.score || '-'}타)` }) };
+    sorted.forEach(r => { roundById[r.id] = r; });
+
+    // 연도 그룹: 내림차순, 선택된 연도를 맨 위로
+    const years = [];
+    sorted.forEach(r => { const y = roundYearOf(r); if (years.indexOf(y) < 0) years.push(y); });
+    if (seasonState.year !== 'all' && years.indexOf(seasonState.year) >= 0) {
+      years.splice(years.indexOf(seasonState.year), 1);
+      years.unshift(seasonState.year);
+    }
+
+    const selA = document.getElementById('compareSelectA');
+    const selB = document.getElementById('compareSelectB');
+    const fillSelect = (sel) => {
+      sel.textContent = '';
+      const cur = document.createElement('option');
+      cur.value = '__current__';
+      cur.textContent = `현재 라운드 (${curSnap.score || '-'}타)`;
+      sel.appendChild(cur);
+      years.forEach(y => {
+        const g = document.createElement('optgroup');
+        g.label = y ? `${y}년` : '연도 미지정';
+        sorted.filter(r => roundYearOf(r) === y).forEach(r => {
+          const o = document.createElement('option');
+          o.value = r.id;
+          o.textContent = `${r.date} ${r.course} (${r.score || '-'}타)`;
+          g.appendChild(o);
+        });
+        sel.appendChild(g);
+      });
+    };
+    fillSelect(selA);
+    fillSelect(selB);
+
+    const ids = Object.keys(roundById);
+    if (!seasonState.a || ids.indexOf(seasonState.a) < 0) seasonState.a = '__current__';
+    if (!seasonState.b || ids.indexOf(seasonState.b) < 0) seasonState.b = sorted[0] ? sorted[0].id : '__current__';
+    selA.value = seasonState.a;
+    selB.value = seasonState.b;
+
+    // 최근 vs 베스트 (선택된 연도 범위 기준)
+    const scopeScored = sortRoundsDesc(scoredRounds(scopeRounds(list)));
+    const rvbBtn = document.getElementById('recentVsBestBtn');
+    rvbBtn.disabled = scopeScored.length < 2;
+    rvbBtn.title = scopeScored.length < 2
+      ? '라운드가 2개 이상 있어야 비교할 수 있어요'
+      : '선택한 범위의 최근 라운드와 베스트 라운드를 바로 비교';
+    rvbBtn.onclick = () => {
+      const rounds = sortRoundsDesc(scoredRounds(scopeRounds(loadRoundsIndex())));
+      if (rounds.length < 2) return;
+      const recent = rounds[0];
+      let best = rounds.slice().sort((x, y) => (Number(x.score) - Number(y.score)) || roundSortKey(y).localeCompare(roundSortKey(x)))[0];
+      if (best.id === recent.id) {
+        const others = rounds.filter(r => r.id !== recent.id);
+        if (others.length) {
+          best = others.sort((x, y) => (Number(x.score) - Number(y.score)) || roundSortKey(y).localeCompare(roundSortKey(x)))[0];
+        }
+      }
+      seasonState.a = recent.id;
+      seasonState.b = best.id;
+      renderCompareView();
+      scrollToCompareBoard();
+    };
+
+    const drawComparison = () => {
+      const a = roundById[selA.value] || roundById.__current__;
+      const b = roundById[selB.value] || roundById.__current__;
+      const fmtDiff = (va, vb, lowerBetter = true, unit = '') => {
+        const d = va - vb;
+        if (d === 0) return '0' + unit;
+        const sign = d > 0 ? `+${d}` : `${d}`;
+        const good = lowerBetter ? d < 0 : d > 0;
+        return `<span style="color:${good ? 'var(--birdie)' : 'var(--double)'};font-weight:800">${sign}${unit}</span>`;
+      };
+
+      const rows = [
+        ['총 스코어', `${a.score || '-'}타`, `${b.score || '-'}타`, fmtDiff(a.score, b.score, true, '타')],
+        ['총 퍼팅', `${a.putts}회`, `${b.putts}회`, fmtDiff(a.putts, b.putts, true, '회')],
+        ['원펏', `${a.onePutts || 0}홀`, `${b.onePutts || 0}홀`, fmtDiff(a.onePutts || 0, b.onePutts || 0, false, '홀')],
+        ['페어웨이', `${a.fwPct}%`, `${b.fwPct}%`, fmtDiff(a.fwPct, b.fwPct, false, '%')],
+        ['그린적중(GIR)', `${a.girPct}%`, `${b.girPct}%`, fmtDiff(a.girPct, b.girPct, false, '%')],
+        ['패널티', `${a.penalty}개`, `${b.penalty}개`, fmtDiff(a.penalty, b.penalty, true, '개')]
+      ];
+
+      const wrap = document.getElementById('compareTableWrap');
+      wrap.innerHTML = `
+        <table class="sc-table" style="min-width:0;">
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th id="cmpHeadA"></th>
+              <th id="cmpHeadB"></th>
+              <th>A - B</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `<tr><th>${r[0]}</th><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('')}
+          </tbody>
+        </table>
+      `;
+      wrap.querySelector('#cmpHeadA').textContent = compareHeadLabel(a);
+      wrap.querySelector('#cmpHeadB').textContent = compareHeadLabel(b);
+
+      // Dual course shot maps
+      const dual = document.getElementById('compareDualMaps');
+      dual.innerHTML = `
+        <div class="map-box">
+          <div style="text-align:center;color:var(--text-muted);font-size:11px;font-weight:800;padding:4px 0;" id="dualTitleA"></div>
+          <svg id="dualSvgA" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="map-box">
+          <div style="text-align:center;color:var(--text-muted);font-size:11px;font-weight:800;padding:4px 0;" id="dualTitleB"></div>
+          <svg id="dualSvgB" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      `;
+      dual.querySelector('#dualTitleA').textContent = `${a.date} · ${a.course}`;
+      dual.querySelector('#dualTitleB').textContent = `${b.date} · ${b.course}`;
+      renderMergedCourseSvg(dual.querySelector('#dualSvgA'), getRoundHolesArray(a.id));
+      renderMergedCourseSvg(dual.querySelector('#dualSvgB'), getRoundHolesArray(b.id));
+    };
+
+    selA.onchange = () => { seasonState.a = selA.value; drawComparison(); };
+    selB.onchange = () => { seasonState.b = selB.value; drawComparison(); };
+    drawComparison();
+  }
+
+  // 저장된 라운드 목록 (연도 범위 + 검색 + 더보기)
+  function renderRoundList(list) {
+    const countEl = document.getElementById('savedRoundCount');
+    const box = document.getElementById('savedRoundsList');
+    const foot = document.getElementById('roundListFoot');
+    const scope = scopeRounds(list);
+    const q = seasonState.search.trim().toLowerCase();
+    const qNorm = q.replace(/[./]/g, '-');
+    const matched = sortRoundsDesc(scope).filter(r => {
+      if (!qNorm) return true;
+      const course = String(r.course || '').toLowerCase();
+      const date = String(r.date || '');
+      return course.indexOf(qNorm) >= 0 || date.indexOf(qNorm) >= 0 || date.slice(5).indexOf(qNorm) >= 0;
+    });
+
+    if (seasonState.year === 'all') {
+      countEl.textContent = qNorm
+        ? `${matched.length}개 찾음 (전체 ${list.length}개)`
+        : `전체 ${list.length}개 저장됨`;
+    } else {
+      countEl.textContent = qNorm
+        ? `${matched.length}개 찾음 (${seasonState.year}년 ${scope.length}개)`
+        : `${seasonState.year}년 ${scope.length}개 (전체 ${list.length}개)`;
+    }
+
+    box.textContent = '';
     if (list.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'hint';
       empty.style.padding = '8px 0';
       empty.textContent = '아직 저장된 라운드가 없어요. [전체 18홀] 탭에서 "이 라운드 저장"을 눌러 기록을 남겨 보세요!';
-      listEl.appendChild(empty);
+      box.appendChild(empty);
+    } else if (matched.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'hint';
+      empty.style.padding = '8px 0';
+      empty.textContent = '조건에 맞는 라운드가 없어요. 골프장 이름이나 날짜(YYYY-MM-DD)로 다시 검색해 보세요.';
+      box.appendChild(empty);
     } else {
-      list.forEach((r) => {
+      matched.slice(0, seasonState.visible).forEach((r) => {
         const row = document.createElement('div');
         row.className = 'round-item';
 
@@ -2416,97 +2936,96 @@
         acts.appendChild(delBtn);
         row.appendChild(info);
         row.appendChild(acts);
-        listEl.appendChild(row);
+        box.appendChild(row);
       });
     }
 
-    // Compare A vs B
-    const curSnap = buildCurrentRoundSnapshot('진행 중', '현재 라운드');
-    const options = [{ ...curSnap, id: '__current__', label: `현재 라운드 (${curSnap.score || '-'}타)` }]
-      .concat(list.map(r => ({ ...r, label: `${r.date} ${r.course} (${r.score || '-'}타)` })));
+    // 하단: 표시 개수 + 더보기 / 전체 보기
+    foot.textContent = '';
+    if (matched.length > 0) {
+      const shown = Math.min(seasonState.visible, matched.length);
+      const infoEl = document.createElement('span');
+      infoEl.className = 'hint';
+      infoEl.textContent = shown < matched.length
+        ? `최근 ${shown}개 표시 중 (${matched.length}개 중)`
+        : `${matched.length}개 모두 표시 중`;
+      foot.appendChild(infoEl);
 
-    const selA = document.getElementById('compareSelectA');
-    const selB = document.getElementById('compareSelectB');
-    const prevA = selA.value;
-    const prevB = selB.value;
-    selA.textContent = '';
-    selB.textContent = '';
+      if (shown < matched.length) {
+        const spacer = document.createElement('span');
+        spacer.className = 'spacer';
+        foot.appendChild(spacer);
 
-    options.forEach(opt => {
-      const o1 = document.createElement('option');
-      o1.value = opt.id;
-      o1.textContent = opt.label;
-      selA.appendChild(o1);
-      const o2 = document.createElement('option');
-      o2.value = opt.id;
-      o2.textContent = opt.label;
-      selB.appendChild(o2);
-    });
+        const moreBtn = document.createElement('button');
+        moreBtn.className = 'btn';
+        moreBtn.textContent = `+ ${Math.min(ROUND_PAGE_STEP, matched.length - shown)}개 더 보기`;
+        moreBtn.onclick = () => {
+          seasonState.visible = shown + ROUND_PAGE_STEP;
+          renderRoundList(loadRoundsIndex());
+        };
+        foot.appendChild(moreBtn);
 
-    selA.value = options.some(o => o.id === prevA) ? prevA : options[0].id;
-    selB.value = options.some(o => o.id === prevB) ? prevB : (options[1] ? options[1].id : options[0].id);
-
-    const drawComparison = () => {
-      const a = options.find(o => o.id === selA.value) || options[0];
-      const b = options.find(o => o.id === selB.value) || options[0];
-      const fmtDiff = (va, vb, lowerBetter = true, unit = '') => {
-        const d = va - vb;
-        if (d === 0) return '0' + unit;
-        const sign = d > 0 ? `+${d}` : `${d}`;
-        const good = lowerBetter ? d < 0 : d > 0;
-        return `<span style="color:${good ? 'var(--birdie)' : 'var(--double)'};font-weight:800">${sign}${unit}</span>`;
-      };
-
-      const rows = [
-        ['총 스코어', `${a.score || '-'}타`, `${b.score || '-'}타`, fmtDiff(a.score, b.score, true, '타')],
-        ['총 퍼팅', `${a.putts}회`, `${b.putts}회`, fmtDiff(a.putts, b.putts, true, '회')],
-        ['원펏', `${a.onePutts || 0}홀`, `${b.onePutts || 0}홀`, fmtDiff(a.onePutts || 0, b.onePutts || 0, false, '홀')],
-        ['페어웨이', `${a.fwPct}%`, `${b.fwPct}%`, fmtDiff(a.fwPct, b.fwPct, false, '%')],
-        ['그린적중(GIR)', `${a.girPct}%`, `${b.girPct}%`, fmtDiff(a.girPct, b.girPct, false, '%')],
-        ['패널티', `${a.penalty}개`, `${b.penalty}개`, fmtDiff(a.penalty, b.penalty, true, '개')]
-      ];
-
-      const wrap = document.getElementById('compareTableWrap');
-      wrap.innerHTML = `
-        <table class="sc-table" style="min-width:0;">
-          <thead>
-            <tr>
-              <th>항목</th>
-              <th id="cmpHeadA"></th>
-              <th id="cmpHeadB"></th>
-              <th>A - B</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${rows.map(r => `<tr><th>${r[0]}</th><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td></tr>`).join('')}
-          </tbody>
-        </table>
-      `;
-      wrap.querySelector('#cmpHeadA').textContent = a.course;
-      wrap.querySelector('#cmpHeadB').textContent = b.course;
-
-      // Dual course shot maps
-      const dual = document.getElementById('compareDualMaps');
-      dual.innerHTML = `
-        <div class="map-box">
-          <div style="text-align:center;color:var(--text-muted);font-size:11px;font-weight:800;padding:4px 0;" id="dualTitleA"></div>
-          <svg id="dualSvgA" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
-        </div>
-        <div class="map-box">
-          <div style="text-align:center;color:var(--text-muted);font-size:11px;font-weight:800;padding:4px 0;" id="dualTitleB"></div>
-          <svg id="dualSvgB" viewBox="0 0 360 460" xmlns="http://www.w3.org/2000/svg"></svg>
-        </div>
-      `;
-      dual.querySelector('#dualTitleA').textContent = `${a.date} · ${a.course}`;
-      dual.querySelector('#dualTitleB').textContent = `${b.date} · ${b.course}`;
-      renderMergedCourseSvg(dual.querySelector('#dualSvgA'), getRoundHolesArray(a.id));
-      renderMergedCourseSvg(dual.querySelector('#dualSvgB'), getRoundHolesArray(b.id));
-    };
-
-    selA.onchange = drawComparison;
-    selB.onchange = drawComparison;
-    drawComparison();
+        const allBtn = document.createElement('button');
+        allBtn.className = 'btn';
+        allBtn.textContent = `전체 보기 (${matched.length}개)`;
+        allBtn.onclick = () => {
+          seasonState.visible = matched.length;
+          renderRoundList(loadRoundsIndex());
+        };
+        foot.appendChild(allBtn);
+      } else if (matched.length > ROUND_INITIAL_ROWS) {
+        const spacer = document.createElement('span');
+        spacer.className = 'spacer';
+        foot.appendChild(spacer);
+        const foldBtn = document.createElement('button');
+        foldBtn.className = 'btn';
+        foldBtn.textContent = '접기';
+        foldBtn.onclick = () => {
+          seasonState.visible = ROUND_INITIAL_ROWS;
+          renderRoundList(loadRoundsIndex());
+        };
+        foot.appendChild(foldBtn);
+      }
+    }
   }
+
+  // 50개 이상 저장 시 정기 백업 안내
+  function updateBackupReminder(list) {
+    const el = document.getElementById('backupRemind');
+    if (!el) return;
+    const n = list.length;
+    let msg = '';
+    if (n >= 50) {
+      let last = null;
+      try { last = localStorage.getItem('golf_last_backup_at'); } catch {}
+      const ts = last ? Date.parse(last) : NaN;
+      if (!last || isNaN(ts)) {
+        msg = `${n}개 이상 저장됨 · 아직 백업한 적이 없어요 · 정기 백업 권장`;
+      } else if (Date.now() - ts > BACKUP_REMIND_DAYS * 86400000) {
+        const days = Math.floor((Date.now() - ts) / 86400000);
+        msg = `${n}개 이상 저장됨 · 마지막 백업 ${days}일 전 · 정기 백업 권장`;
+      }
+    }
+    el.textContent = msg;
+    el.classList.toggle('hidden', !msg);
+  }
+
+  function renderCompareView() {
+    const list = loadRoundsIndex();
+    renderSeasonYearSelect(list);
+    renderSeasonSummary(list);
+    renderCompareBoard(list);
+    renderRoundList(list);
+    updateBackupReminder(list);
+    const searchInput = document.getElementById('roundSearchInput');
+    if (searchInput && searchInput.value !== seasonState.search) searchInput.value = seasonState.search;
+  }
+
+  document.getElementById('roundSearchInput').oninput = (e) => {
+    seasonState.search = e.target.value || '';
+    seasonState.visible = ROUND_INITIAL_ROWS;
+    renderRoundList(loadRoundsIndex());
+  };
 
   document.getElementById('exportBackupBtn').onclick = () => {
     const idx = loadRoundsIndex();
@@ -2525,7 +3044,9 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+    try { localStorage.setItem('golf_last_backup_at', new Date().toISOString()); } catch {}
     document.getElementById('backupStatus').textContent = '백업 파일을 저장했어요.';
+    updateBackupReminder(loadRoundsIndex());
   };
 
   document.getElementById('importBackupInput').onchange = (evt) => {
