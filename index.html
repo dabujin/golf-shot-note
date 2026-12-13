@@ -170,6 +170,25 @@
     cursor: pointer;
   }
 
+  .help-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .help-btn:active { background: var(--accent-soft); }
+
   /* Hole strip */
   .hole-strip-wrap {
     background: var(--surface);
@@ -862,6 +881,18 @@
     .map-merged { max-width: 306px; }
     .green-hole { max-width: 258px; }
   }
+  @media (max-width: 400px) {
+    /* topbar must stay on one line with the [?] and m/yd buttons at 360px */
+    .topbar { gap: 4px; }
+    .brand-badge { width: 25px; height: 25px; font-size: 14px; border-radius: 8px; }
+    .brand-title { font-size: 13.5px; }
+    .brand-sub { font-size: 9.5px; }
+    .topbar-actions { gap: 3px; }
+    .topbar-actions .seg { padding: 2px; }
+    .topbar-actions .seg button { font-size: 10px; padding: 5px 5px; }
+    .unit-btn { font-size: 10.5px; padding: 5px 5px; }
+    .help-btn { width: 24px; height: 24px; font-size: 12px; }
+  }
   @media (min-width: 640px) {
     .course-card .map-box { max-width: 400px; }
     .map-merged { max-width: 400px; }
@@ -875,6 +906,172 @@
     .dist-chip { padding: 8px 6px; }
     .dist-chip strong { font-size: 18px; }
     .dist-chip span { font-size: 11px; }
+  }
+
+  /* 수정 중(불러온 라운드 덮어쓰기) 배지 */
+  .editing-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(27, 127, 75, 0.28);
+    border-radius: 11px;
+    padding: 6px 9px;
+    margin-bottom: 6px;
+    font-size: 11.5px;
+  }
+  .editing-tag {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 7px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .editing-text {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .editing-bar .btn {
+    font-size: 11px;
+    padding: 4px 8px;
+    background: var(--surface);
+  }
+
+  /* 사용법 팝업 */
+  .help-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .help-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(24, 38, 29, 0.36);
+  }
+  .help-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100vh - 28px);
+    max-height: calc(100dvh - 28px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: 0 20px 50px rgba(24, 38, 29, 0.24);
+    overflow: hidden;
+  }
+  .help-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 12px 12px 16px;
+    background: linear-gradient(180deg, #edf7f0 0%, var(--surface) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .help-head-text { flex: 1; min-width: 0; }
+  .help-title {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .help-sub {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .help-x {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .help-body {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 16px 2px;
+  }
+  .help-sec { margin-bottom: 13px; }
+  .help-sec-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 4px;
+  }
+  .help-num {
+    width: 19px;
+    height: 19px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: "Barlow Condensed", "Pretendard", sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .help-sec-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .help-list {
+    margin: 0;
+    padding: 0 0 0 26px;
+    list-style: none;
+  }
+  .help-list li {
+    position: relative;
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #4a5549;
+  }
+  .help-list li + li { margin-top: 1px; }
+  .help-list li::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(27, 127, 75, 0.45);
+  }
+  .help-list b { color: var(--text); font-weight: 800; }
+  .help-foot {
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .help-foot .btn {
+    display: block;
+    width: 100%;
+    padding: 9px;
+    font-size: 13px;
+    border-radius: 11px;
   }
 
   .hidden { display: none !important; }
@@ -1135,6 +1332,7 @@
     </div>
     <div class="topbar-actions">
       <button class="unit-btn num" id="unitToggle" title="거리 단위 전환">m</button>
+      <button class="help-btn" id="helpBtn" aria-label="사용법" title="사용법">?</button>
       <div class="seg">
         <button id="tabHole" class="active">홀별 기록</button>
         <button id="tabSummary">전체 18홀</button>
@@ -1227,6 +1425,11 @@
 
   <!-- SUMMARY VIEW -->
   <section id="summaryView" class="hidden">
+    <div class="editing-bar hidden" id="editingBar">
+      <span class="editing-tag">수정 중</span>
+      <span class="editing-text" id="editingText"></span>
+      <button class="btn" id="exitEditingBtn">수정 모드 해제</button>
+    </div>
     <div class="save-round-bar" id="topActionBar">
       <button class="btn primary" id="openSaveRoundBtn">이 라운드 저장</button>
       <div id="topResetWrap">
@@ -1236,6 +1439,7 @@
     <div class="save-round-form hidden" id="saveRoundForm">
       <input type="date" id="saveRoundDate">
       <input type="text" id="saveRoundCourse" placeholder="골프장 이름 (예: 이천 웰링턴)" maxlength="30" style="flex:1;min-width:150px;">
+      <button class="btn primary hidden" id="overwriteRoundBtn">기존 라운드 덮어쓰기</button>
       <button class="btn primary" id="confirmSaveRoundBtn">저장하기</button>
       <button class="btn" id="cancelSaveRoundBtn">취소</button>
     </div>
@@ -1413,6 +1617,67 @@
     <div>1~18홀 코스 샷 위치·궤적, 1:1 원형 퍼팅 그린(2·5·10·15m), 전체 홀 분석 및 라운드 비교를 한눈에 기록하는 개인 골프 샷 트래커입니다.</div>
     <div style="margin-top:4px;font-size:11px;">기록은 기기 내부 저장소(localStorage)에 보관되며, 오프라인에서도 동작합니다. [라운드 비교] 탭에서 JSON 파일로 백업·복원할 수 있습니다.</div>
   </footer>
+</div>
+
+<!-- HELP MODAL -->
+<div class="help-modal hidden" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="help-modal-backdrop" id="helpBackdrop"></div>
+  <div class="help-sheet" role="document">
+    <div class="help-head">
+      <div class="help-head-text">
+        <div class="help-title" id="helpTitle">골프 샷 노트 사용법</div>
+        <div class="help-sub">홀별 샷 기록부터 라운드 비교·백업까지</div>
+      </div>
+      <button class="help-x" id="helpCloseX" aria-label="닫기">&times;</button>
+    </div>
+    <div class="help-body">
+      <div class="help-sec">
+        <div class="help-sec-head"><span class="help-num">1</span><span class="help-sec-title">홀별 기록</span></div>
+        <ul class="help-list">
+          <li>상단 <b>&lsaquo; &rsaquo;</b>나 홀 번호로 홀을 옮기고 <b>Par 3·4·5</b>를 고릅니다.</li>
+          <li><b>코스 맵</b>을 탭하면 샷이 1·2·3… 순서로 찍히고, 찍은 샷을 다시 누르면 취소됩니다. 페어웨이·그린·러프·벙커를 자동으로 판별해요.</li>
+          <li><b>구역 배지</b>를 누르면 그 샷의 구역을 바꿉니다 — 페어웨이 / 러프 / 벙커 / 패널티.</li>
+          <li><b>퍼팅 그린</b>을 탭하면 P1·P2…로 기록되고, 다시 누르면 취소됩니다.</li>
+          <li>스코어·퍼팅·패널티는 <b>&minus; / +</b>로 직접 고칩니다.</li>
+        </ul>
+      </div>
+      <div class="help-sec">
+        <div class="help-sec-head"><span class="help-num">2</span><span class="help-sec-title">전체 18홀</span></div>
+        <ul class="help-list">
+          <li>총 스코어·퍼팅·패널티·기록 샷 <b>4가지 요약</b>과 구역별 샷 분포를 봅니다.</li>
+          <li><b>1~18홀 전체 샷 합쳐 보기</b> — 전체 샷/티샷/어프로치, 전체 Par/Par 3·4·5로 걸러 이븐파 대비를 확인합니다.</li>
+          <li><b>1~18홀 전체 퍼팅 그린 합쳐 보기</b> — 원펏·2퍼트·3퍼트+·온그린 필터와 확대.</li>
+          <li><b>18홀 스코어카드</b> — 버디 하트, 이글 이중 하트, 보기 네모, 더블보기 이중 네모. 홀 번호를 누르면 그 홀로 이동합니다.</li>
+        </ul>
+      </div>
+      <div class="help-sec">
+        <div class="help-sec-head"><span class="help-num">3</span><span class="help-sec-title">라운드 저장 · 수정 · 초기화</span></div>
+        <ul class="help-list">
+          <li>[전체 18홀]에서 <b>이 라운드 저장</b>을 누르고 날짜·골프장 이름을 넣습니다.</li>
+          <li>새 라운드는 <b>전체 샷 초기화</b>로 시작합니다(한 번 더 눌러 확인).</li>
+          <li>지난 라운드를 고치려면 [라운드 비교] &rarr; <b>현재 18홀로 불러오기</b> &rarr; 고친 뒤 <b>기존 라운드 덮어쓰기</b>. 새 기록으로 따로 남기려면 <b>새 라운드로 저장</b>을 고릅니다.</li>
+        </ul>
+      </div>
+      <div class="help-sec">
+        <div class="help-sec-head"><span class="help-num">4</span><span class="help-sec-title">라운드 비교 · 백업</span></div>
+        <ul class="help-list">
+          <li>[라운드 비교] 맨 위 <b>시즌 기록 요약</b> — 연도별 라운드 수·평균 스코어·베스트와 최근 5경기.</li>
+          <li>저장된 두 라운드를 나란히 비교하고, <b>최근 vs 베스트</b>는 한 번에 띄웁니다.</li>
+          <li>라운드 목록은 골프장명·날짜로 <b>검색</b>하고 5개씩 <b>더 보기</b>로 펼칩니다.</li>
+          <li><b>JSON 백업/복원</b>은 [라운드 비교] 맨 아래에서 합니다. 휴대폰에서는 설치한 앱이나 크롬·삼성 인터넷이 확실합니다.</li>
+        </ul>
+      </div>
+      <div class="help-sec">
+        <div class="help-sec-head"><span class="help-num">5</span><span class="help-sec-title">단위 전환</span></div>
+        <ul class="help-list">
+          <li>상단 <b>m / yd</b> 버튼으로 거리 단위를 바꿉니다 — 코스 맵은 m↔yd, 퍼팅 그린은 m↔ft.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="help-foot">
+      <button class="btn primary" id="helpOkBtn">확인</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -2299,6 +2564,7 @@
     });
 
     updateRoundStatus();
+    renderEditingBar();
   }
 
   function switchTab(tab) {
@@ -2486,6 +2752,26 @@
   document.getElementById('tabSummary').onclick = () => switchTab('summary');
   document.getElementById('tabCompare').onclick = () => switchTab('compare');
 
+  // --- 사용법 팝업 ---
+  const helpModalEl = document.getElementById('helpModal');
+  function openHelp() {
+    helpModalEl.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    helpModalEl.querySelector('.help-body').scrollTop = 0;
+    document.getElementById('helpOkBtn').focus();
+  }
+  function closeHelp() {
+    helpModalEl.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+  document.getElementById('helpBtn').onclick = openHelp;
+  document.getElementById('helpCloseX').onclick = closeHelp;
+  document.getElementById('helpOkBtn').onclick = closeHelp;
+  document.getElementById('helpBackdrop').onclick = closeHelp;
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !helpModalEl.classList.contains('hidden')) closeHelp();
+  });
+
   // --- Save & Compare Rounds ---
   function loadRoundsIndex() {
     try {
@@ -2549,14 +2835,84 @@
   }
 
   const saveFormEl = document.getElementById('saveRoundForm');
-  document.getElementById('openSaveRoundBtn').onclick = () => {
+
+  // --- 수정 모드: 불러온 라운드 덮어쓰기 ---
+  const EDITING_KEY = 'golf_editing_round';
+
+  function getEditingRound() {
+    let obj = null;
+    try {
+      const raw = localStorage.getItem(EDITING_KEY);
+      obj = raw ? JSON.parse(raw) : null;
+    } catch { obj = null; }
+    if (!obj || !obj.id) return null;
+    // 불러온 라운드가 삭제되었으면 수정 모드를 정리한다
+    if (!loadRoundsIndex().some(r => r.id === obj.id)) {
+      localStorage.removeItem(EDITING_KEY);
+      return null;
+    }
+    return obj;
+  }
+
+  function setEditingRound(obj) {
+    if (obj) localStorage.setItem(EDITING_KEY, JSON.stringify(obj));
+    else localStorage.removeItem(EDITING_KEY);
+  }
+
+  function syncSaveFormMode() {
+    const editing = !!getEditingRound();
+    const overwriteBtn = document.getElementById('overwriteRoundBtn');
+    const confirmBtn = document.getElementById('confirmSaveRoundBtn');
+    overwriteBtn.classList.toggle('hidden', !editing);
+    confirmBtn.textContent = editing ? '새 라운드로 저장' : '저장하기';
+    confirmBtn.classList.toggle('primary', !editing);
+  }
+
+  function renderEditingBar() {
+    const bar = document.getElementById('editingBar');
+    const ed = getEditingRound();
+    const openBtn = document.getElementById('openSaveRoundBtn');
+    if (ed) {
+      document.getElementById('editingText').textContent = `${ed.date || '날짜 없음'} · ${ed.course || '이름 없는 라운드'}`;
+      bar.classList.remove('hidden');
+      openBtn.textContent = '수정 내용 저장';
+    } else {
+      bar.classList.add('hidden');
+      openBtn.textContent = '이 라운드 저장';
+    }
+    syncSaveFormMode();
+  }
+
+  document.getElementById('exitEditingBtn').onclick = () => {
+    setEditingRound(null);
+    saveFormEl.classList.add('hidden');
+    document.getElementById('saveRoundCourse').value = '';
+    renderEditingBar();
+  };
+
+  function todayLocalStr() {
     const today = new Date();
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
-    document.getElementById('saveRoundDate').value = `${yyyy}-${mm}-${dd}`;
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  document.getElementById('openSaveRoundBtn').onclick = () => {
+    const ed = getEditingRound();
+    const dateInput = document.getElementById('saveRoundDate');
+    const courseInput = document.getElementById('saveRoundCourse');
+    if (ed) {
+      dateInput.value = /^\d{4}-\d{2}-\d{2}$/.test(String(ed.date || '')) ? ed.date : todayLocalStr();
+      courseInput.value = ed.course || '';
+      saveFormEl.classList.remove('hidden');
+      syncSaveFormMode();
+      dateInput.focus();
+      return;
+    }
+    dateInput.value = todayLocalStr();
     saveFormEl.classList.remove('hidden');
-    document.getElementById('saveRoundCourse').focus();
+    courseInput.focus();
   };
   document.getElementById('cancelSaveRoundBtn').onclick = () => {
     saveFormEl.classList.add('hidden');
@@ -2570,6 +2926,30 @@
     const idx = loadRoundsIndex();
     idx.unshift(metaItem);
     saveRoundsIndex(idx);
+    document.getElementById('saveRoundCourse').value = '';
+    saveFormEl.classList.add('hidden');
+    switchTab('compare');
+  };
+
+  // 불러온 라운드 자리에 그대로 덮어쓰기
+  document.getElementById('overwriteRoundBtn').onclick = () => {
+    const ed = getEditingRound();
+    if (!ed) {
+      syncSaveFormMode();
+      return;
+    }
+    const dateVal = document.getElementById('saveRoundDate').value || ed.date || todayLocalStr();
+    const courseVal = document.getElementById('saveRoundCourse').value.trim() || ed.course || '라운드 기록';
+    const snap = buildCurrentRoundSnapshot(dateVal, courseVal);
+    snap.id = ed.id;
+    const { holes, ...metaItem } = snap;
+    localStorage.setItem(`golf_round_${ed.id}`, JSON.stringify(holes));
+    const idx = loadRoundsIndex();
+    const pos = idx.findIndex(r => r.id === ed.id);
+    if (pos >= 0) idx[pos] = metaItem;
+    else idx.unshift(metaItem);
+    saveRoundsIndex(idx);
+    setEditingRound(null);
     document.getElementById('saveRoundCourse').value = '';
     saveFormEl.classList.add('hidden');
     switchTab('compare');
@@ -2981,6 +3361,7 @@
           }
           const arr = getRoundHolesArray(r.id);
           arr.forEach(({ h, hd }) => saveHole(h, hd));
+          setEditingRound({ id: r.id, date: r.date || '', course: r.course || '' });
           switchTab('summary');
         };
 
@@ -2996,6 +3377,7 @@
           }
           localStorage.removeItem(`golf_round_${r.id}`);
           saveRoundsIndex(loadRoundsIndex().filter(x => x.id !== r.id));
+          getEditingRound(); // 삭제된 라운드가 수정 중이었다면 정리된다
           renderCompareView();
         };
 
@@ -3136,6 +3518,7 @@
             if (parsed.current[h]) saveHole(h, parsed.current[h]);
           }
         }
+        setEditingRound(null); // 백업 복원 뒤 수정 모드가 남지 않도록
         document.getElementById('backupStatus').textContent = '백업을 불러왔어요!';
         renderCompareView();
       } catch {
@@ -3162,6 +3545,7 @@
         `;
         wrap.querySelector('[data-yes]').onclick = () => {
           for (let h = 1; h <= 18; h++) localStorage.removeItem(`golf_hole_${h}`);
+          setEditingRound(null);
           wrap.innerHTML = `<button class="btn danger" id="${btnId}">${labelText}</button>`;
           bind();
           renderSummaryView();
@@ -3181,6 +3565,7 @@
   document.getElementById('unitToggle').textContent = meta.unit;
   document.querySelectorAll('.unit-label').forEach(el => el.textContent = meta.unit);
   switchTab(currentTab);
+  renderEditingBar();
 })();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
