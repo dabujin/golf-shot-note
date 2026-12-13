@@ -43,6 +43,11 @@
     --bogey: #c9781f;
     --double: #c8453a;
 
+    /* 18-hole scorecard score marks: under par red, over par navy-blue */
+    --sc-under: #d64545;
+    --sc-over-line: #4a7fb0;
+    --sc-over-text: #2f6690;
+
     --par3: #2a63b8;
     --par3-bg: rgba(42, 99, 184, 0.12);
     --par4: #178a4a;
@@ -760,6 +765,61 @@
   .sc-table td.hole-link { font-weight: 800; color: var(--accent); cursor: pointer; }
   .sc-tot { font-weight: 800; background: var(--surface-2); }
 
+  /* Score shapes on the 18-hole scorecard (heart = birdie, double heart = eagle,
+     square = bogey, double square = double bogey or worse) */
+  .sc-table td.score-cell { color: var(--text); padding-top: 2px; padding-bottom: 2px; }
+  .sc-mark {
+    display: inline-block;
+    width: 23px;
+    height: 23px;
+    text-align: center;
+    line-height: 23px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    vertical-align: middle;
+  }
+  .sc-mark.sc-birdie { line-height: 23.5px; font-size: 12px; }
+  .sc-mark.sc-eagle { line-height: 21px; font-size: 11.5px; }
+  .sc-mark.sc-double { font-size: 12px; }
+  .sc-mark.sc-birdie, .sc-mark.sc-eagle { color: var(--sc-under); }
+  .sc-mark.sc-bogey, .sc-mark.sc-double { color: var(--sc-over-text); }
+  .sc-mark.sc-birdie {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.8C10.2 19.4 2.8 14 2.8 9.2 2.8 6.1 5.1 3.9 7.9 3.9c1.9 0 3.4 1.2 4.1 2.7.7-1.5 2.2-2.7 4.1-2.7 2.8 0 5.1 2.2 5.1 5.3 0 4.8-7.4 10.2-9.2 11.6z' fill='none' stroke='%23d64545' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  .sc-mark.sc-eagle {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.8C10.2 19.4 2.8 14 2.8 9.2 2.8 6.1 5.1 3.9 7.9 3.9c1.9 0 3.4 1.2 4.1 2.7.7-1.5 2.2-2.7 4.1-2.7 2.8 0 5.1 2.2 5.1 5.3 0 4.8-7.4 10.2-9.2 11.6z' fill='none' stroke='%23d64545' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M12 20.8C10.2 19.4 2.8 14 2.8 9.2 2.8 6.1 5.1 3.9 7.9 3.9c1.9 0 3.4 1.2 4.1 2.7.7-1.5 2.2-2.7 4.1-2.7 2.8 0 5.1 2.2 5.1 5.3 0 4.8-7.4 10.2-9.2 11.6z' transform='translate(12 11.3) scale(0.66) translate(-12 -11.3)' fill='none' stroke='%23d64545' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+  .sc-mark.sc-bogey {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3.1' y='3.1' width='17.8' height='17.8' rx='1.7' fill='none' stroke='%234a7fb0' stroke-width='1.9'/%3E%3C/svg%3E");
+  }
+  .sc-mark.sc-double {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1.7' y='1.7' width='20.6' height='20.6' rx='2.2' fill='none' stroke='%234a7fb0' stroke-width='1.7'/%3E%3Crect x='4.9' y='4.9' width='14.2' height='14.2' rx='1.2' fill='none' stroke='%234a7fb0' stroke-width='1.5'/%3E%3C/svg%3E");
+  }
+  .sc-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: 2px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  @media (min-width: 640px) {
+    .sc-legend { grid-template-columns: repeat(4, minmax(0, max-content)); }
+  }
+  .sc-legend .leg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .sc-legend .sc-mark { width: 20px; height: 20px; font-size: 11px; line-height: 20px; }
+  .sc-legend .sc-mark.sc-birdie { line-height: 20.5px; font-size: 10.5px; }
+  .sc-legend .sc-mark.sc-eagle { line-height: 18.5px; font-size: 10px; }
+  .sc-legend .sc-mark.sc-double { font-size: 10.5px; }
+
   .mini-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1241,7 +1301,7 @@
           <button data-gfilter="one">원펏</button>
           <button data-gfilter="two">2퍼트</button>
           <button data-gfilter="threeplus">3퍼트+</button>
-          <button data-gfilter="first">첫 퍼트</button>
+          <button data-gfilter="first">온그린</button>
         </div>
         <div class="seg" id="mergedGreenParSeg">
           <button class="active" data-gpar="all">전체 Par</button>
@@ -1270,6 +1330,7 @@
         <span class="hint">홀 번호를 누르면 이동</span>
       </div>
       <div class="scorecard-scroll" id="scorecardWrap"></div>
+      <div class="sc-legend" id="scorecardLegend"></div>
     </div>
 
     <div class="card">
@@ -2172,13 +2233,10 @@
               <th>스코어</th>
               ${slice.map(x => {
                 const sc = x.st.score;
-                let clr = '';
-                if (sc > 0) {
-                  if (sc < x.hd.par) clr = 'color:var(--birdie)';
-                  else if (sc === x.hd.par + 1) clr = 'color:var(--bogey)';
-                  else if (sc >= x.hd.par + 2) clr = 'color:var(--double)';
-                }
-                return `<td class="hole-link num" data-go-hole="${x.h}" style="${clr}">${sc || '-'}</td>`;
+                if (!(sc > 0)) return `<td class="hole-link num" data-go-hole="${x.h}">-</td>`;
+                const d = sc - x.hd.par;
+                const cls = d <= -2 ? ' sc-eagle' : d === -1 ? ' sc-birdie' : d === 1 ? ' sc-bogey' : d >= 2 ? ' sc-double' : '';
+                return `<td class="hole-link score-cell num" data-go-hole="${x.h}"><span class="sc-mark${cls}">${sc}</span></td>`;
               }).join('')}
               <td class="sc-tot num">${sumSc || '-'}</td>
             </tr>
@@ -2199,6 +2257,11 @@
 
     const wrap = document.getElementById('scorecardWrap');
     wrap.innerHTML = buildNine(holes.slice(0, 9), 'OUT') + buildNine(holes.slice(9, 18), 'IN');
+    document.getElementById('scorecardLegend').innerHTML = `
+        <span class="leg"><span class="sc-mark sc-birdie">3</span>버디(-1)</span>
+        <span class="leg"><span class="sc-mark sc-eagle">3</span>이글 이하(-2~)</span>
+        <span class="leg"><span class="sc-mark sc-bogey">5</span>보기(+1)</span>
+        <span class="leg"><span class="sc-mark sc-double">6</span>더블보기 이상(+2~)</span>`;
     wrap.querySelectorAll('[data-go-hole]').forEach(td => {
       td.onclick = () => {
         currentHole = Number(td.dataset.goHole);
