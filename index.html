@@ -2111,7 +2111,7 @@
       if (mergedGreenFilter === 'threeplus' && hd.putts.length < 3) return;
       const parColor = PAR_COLORS[hd.par] || '#178a4a';
       const isOnePutt = hd.putts.length === 1;
-      if (isOnePutt) {
+      if (isOnePutt && mergedGreenFilter !== 'first') {
         const p = hd.putts[0];
         html += `<line x1="${p.x}" y1="${p.y}" x2="${cup.x}" y2="${cup.y}" stroke="#e0a11c" stroke-opacity="0.95" stroke-width="${mergedGreenZoom >= 3 ? 1.1 : 1.8}" stroke-dasharray="3 2"/>`;
       } else if (mergedGreenFilter !== 'first' && hd.putts.length > 1) {
